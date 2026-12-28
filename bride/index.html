@@ -2074,7 +2074,7 @@ function createPlay(env){
   const update=guide(page,[
    {done:()=>drummed, hint:()=>'Tap a dhol to start the music', targets:()=>dhols},
    {done:()=>step>=STRIDES, hint:()=>`Tap the mare to lead the baraat (${step}/${STRIDES})`, targets:()=>[mare]}
-  ],()=>'The baraat has arrived at Shanti Vatika!');
+  ],()=>'The baraat has arrived at Shanti Vatika! Tap the mare to see her dance.');
   const move=n=>{
    const [x,y,size]=SPOTS[n];
    ride.setAttribute('transform',`translate(${x} ${y}) scale(${size.toFixed(3)})`);
