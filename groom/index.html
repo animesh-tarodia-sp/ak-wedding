@@ -792,6 +792,169 @@ body.closed #progress{display:none}
 <button id="music" type="button" aria-pressed="false" aria-label="Play music" title="Play music"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5v14l11-7z"/><path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
 
 <script>
+/* An original shaadi tune, synthesised live so it costs no download:
+   D major pentatonic, bansuri and plucked strings in call and response over a
+   swung keherwa on dholak. Moods change on the bar so scenes blend smoothly. */
+function createTune(){
+ const SA=293.66, hz=semi=>SA*Math.pow(2,semi/12);
+ /* [eighth-note step within two bars, semitones above Sa, length in eighths] */
+ const CALL_A=[[0,0,1],[1,4,1],[2,7,2],[4,9,1],[5,12,2],[7,9,1],[8,12,1],[9,14,1],[10,16,2],[12,14,1],[13,12,1],[14,9,2]];
+ const RESP_A=[[0,16,1],[1,14,1],[2,12,1],[3,9,1],[4,7,2],[6,9,1],[7,12,1],[8,9,1],[9,7,1],[10,4,2],[12,2,1],[13,4,1],[14,0,2]];
+ const CALL_B=[[0,7,1],[1,9,1],[2,12,1],[3,14,1],[4,16,3],[7,14,1],[8,19,2],[10,16,1],[11,14,1],[12,16,2],[14,14,2]];
+ const RESP_B=[[0,12,1],[2,14,1],[3,12,1],[4,9,2],[6,7,1],[7,9,1],[8,12,2],[10,9,1],[11,7,1],[12,4,1],[13,2,1],[14,4,2]];
+ const CALL_C=[[0,12,2],[2,9,1],[3,12,1],[4,14,2],[6,16,1],[7,19,1],[8,16,2],[10,14,1],[11,12,1],[12,14,1],[13,16,1],[14,12,2]];
+ const TURN=[[0,7,1],[1,4,1],[2,7,1],[3,9,1],[4,12,1],[5,9,1],[6,7,1],[7,4,1],[8,2,1],[9,4,1],[10,7,1],[11,9,1],[12,12,3]];
+ const FORM=[[CALL_A,RESP_A],[CALL_B,RESP_B],[CALL_A,RESP_B],[CALL_C,TURN]];
+ /* one chord per bar: D, D, G, A */
+ const CHORDS=[[0,4,7],[0,4,7],[5,9,12],[-5,-1,2]];
+ const KEHERWA=['dha','ge','na','tin','na','ka','dhi','na'];
+ const MOODS={
+  festive:{bpm:104,swing:.16,drum:1,claps:0,kick:0,flute:1,pluck:1,bell:0},
+  play:{bpm:118,swing:.18,drum:1.15,claps:1,kick:0,flute:1,pluck:1.15,bell:0},
+  dance:{bpm:122,swing:.12,drum:1.15,claps:1,kick:1,flute:.95,pluck:1.15,bell:0},
+  ritual:{bpm:88,swing:.1,drum:.42,claps:0,kick:0,flute:.95,pluck:.6,bell:1},
+  romance:{bpm:96,swing:.14,drum:.6,claps:0,kick:0,flute:.95,pluck:.9,bell:0}
+ };
+ let ctx=null, out=null, send=null, hiss=null, timer=0, step=0, next=0, bpm=104, mood='festive', wanted='festive';
+
+ function env(node,t,peak,attack,hold,release){
+  node.gain.setValueAtTime(.0001,t);
+  node.gain.linearRampToValueAtTime(peak,t+attack);
+  if(hold>0) node.gain.linearRampToValueAtTime(peak*.7,t+attack+hold);
+  node.gain.exponentialRampToValueAtTime(.0001,t+attack+hold+release);
+ }
+ function osc(type,freq,t,stop,target){
+  const o=ctx.createOscillator();
+  o.type=type; o.frequency.setValueAtTime(freq,t); o.connect(target); o.start(t); o.stop(stop);
+  return o;
+ }
+ function voice(t,peak,attack,hold,release,dest){
+  const g=ctx.createGain(); env(g,t,peak,attack,hold,release); g.connect(dest||out); return g;
+ }
+ function filter(type,freq,q,dest){
+  const f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q; f.connect(dest); return f;
+ }
+ function noise(t,length,type,freq,q,peak){
+  const src=ctx.createBufferSource(), g=voice(t,peak,.002,0,length);
+  src.buffer=hiss; src.connect(filter(type,freq,q,g)); src.start(t); src.stop(t+length+.05);
+ }
+ /* bansuri: round sine with a breathy edge, a slide into the note and late vibrato */
+ function flute(t,f,length,level){
+  const g=voice(t,.15*level,.045,length*.6,length*.45+.08);
+  g.connect(send);
+  const end=t+length*1.1+.2, a=osc('sine',f*.95,t,end,g), soft=ctx.createGain();
+  soft.gain.value=.22; soft.connect(g);
+  const b=osc('triangle',f*.95,t,end,soft);
+  a.frequency.exponentialRampToValueAtTime(f,t+.07); b.frequency.exponentialRampToValueAtTime(f,t+.07);
+  if(length>.3){
+   const depth=ctx.createGain(); depth.gain.setValueAtTime(0,t); depth.gain.linearRampToValueAtTime(f*.008,t+.28);
+   depth.connect(a.frequency); depth.connect(b.frequency); osc('sine',5.6,t,end,depth);
+  }
+ }
+ /* santoor-like pluck: bright attack that mellows quickly */
+ function pluck(t,f,length,level){
+  const g=voice(t,.1*level,.004,0,Math.max(.4,length*1.6));
+  g.connect(send);
+  const tone=filter('lowpass',3400,.8,g), end=t+Math.max(.45,length*1.6)+.05;
+  tone.frequency.setValueAtTime(3400,t); tone.frequency.exponentialRampToValueAtTime(700,t+.28);
+  osc('sawtooth',f,t,end,tone); osc('triangle',f*2.003,t,t+.18,tone);
+ }
+ function bass(t,f,level){ osc('triangle',f,t,t+.5,voice(t,.2*level,.01,0,.42)); }
+ function pad(t,chord,length){
+  const g=voice(t,.024,.14,length*.55,length*.45);
+  for(const semi of chord) osc('triangle',hz(semi-12),t,t+length+.2,g);
+ }
+ function bell(t,level){
+  [[1,.045],[2.76,.018],[5.4,.008]].forEach(([ratio,peak])=>osc('sine',hz(24)*ratio,t,t+2.4,voice(t,peak*level,.004,0,2.3/ratio+.4)));
+ }
+ function manjira(t,level){
+  osc('sine',2350,t,t+.25,voice(t,.011*level,.002,0,.2)); osc('sine',3165,t,t+.25,voice(t,.008*level,.002,0,.18));
+ }
+ /* dholak strokes */
+ function ge(t,v){ const o=osc('sine',150,t,t+.34,voice(t,.42*v,.004,0,.28)); o.frequency.exponentialRampToValueAtTime(82,t+.14); }
+ function na(t,v){ noise(t,.06,'bandpass',1800,1.3,.16*v); osc('sine',470,t,t+.12,voice(t,.08*v,.002,0,.09)); }
+ function tin(t,v){ osc('sine',587,t,t+.2,voice(t,.12*v,.002,0,.16)); osc('sine',881,t,t+.1,voice(t,.04*v,.002,0,.07)); }
+ function ka(t,v){ noise(t,.03,'highpass',2600,.7,.06*v); }
+ function clap(t){ for(const lag of [0,.011,.023]) noise(t+lag,.05,'bandpass',1150,1,.075); }
+ function kick(t){ const o=osc('sine',115,t,t+.24,voice(t,.34,.003,0,.2)); o.frequency.exponentialRampToValueAtTime(46,t+.14); }
+ const STROKE={dha:(t,v)=>{ge(t,v); na(t,v*.8);},dhi:(t,v)=>{ge(t,v*.9); tin(t,v);},ge,na,tin,ka};
+
+ function play(n,t,eighth,m){
+  const beat=n%8, bar=Math.floor(n/8), section=Math.floor(bar/4)%FORM.length, round=Math.floor(bar/16);
+  const half=Math.floor((bar%4)/2), at=(bar%2)*8+beat, phrase=FORM[section][half];
+  /* every other time round the two instruments trade their lines */
+  const onFlute=(half===0)!==(round%2===1);
+  for(const [s,semi,length] of phrase){
+   if(s!==at) continue;
+   if(onFlute) flute(t,hz(semi),length*eighth,m.flute);
+   else pluck(t,hz(semi),length*eighth,m.pluck);
+   /* bright grace note to answer the end of a section */
+   if(half===1&&s===14) pluck(t+eighth*.5,hz(semi+12),eighth,m.pluck*.5);
+  }
+  STROKE[KEHERWA[beat]](t,m.drum);
+  if(bar%4===3&&beat>=5) { na(t+eighth*.5,m.drum*.6); if(beat===7) ge(t+eighth*.5,m.drum*.5); }
+  if(m.claps&&(beat===2||beat===6)) clap(t);
+  if(m.kick&&beat%2===0) kick(t);
+  if(beat===0||beat===4) manjira(t,m.drum);
+  const chord=CHORDS[bar%4];
+  if(beat===0){ bass(t,hz(chord[0]-24),1); pad(t,chord,eighth*8); }
+  if(beat===3||(beat===6&&m.claps)) bass(t,hz(chord[2]-24),.7);
+  if(beat===0&&bar%4===0) for(const semi of [-12,-5]) osc('sine',hz(semi),t,t+eighth*32,voice(t,.016,.9,eighth*24,eighth*7));
+  if(m.bell&&beat===0&&bar%2===0) bell(t,.8);
+ }
+
+ function schedule(){
+  if(!ctx) return;
+  if(next<ctx.currentTime-.25) next=ctx.currentTime+.06; /* woke from a stall: do not burst */
+  while(next<ctx.currentTime+.32){
+   const beat=step%8;
+   if(beat===0) mood=wanted;
+   const m=MOODS[mood];
+   bpm+=Math.sign(m.bpm-bpm)*Math.min(1.5,Math.abs(m.bpm-bpm));
+   const eighth=30/bpm;
+   play(step,beat%2?next+eighth*m.swing:next,eighth,m);
+   next+=eighth; step++;
+  }
+ }
+
+ return {
+  MOODS,
+  get mood(){return mood;},
+  get playing(){return !!timer;},
+  setMood(name){ if(MOODS[name]) wanted=name; },
+  start(context,destination){
+   if(timer) return;
+   ctx=context; out=destination;
+   hiss=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.5),ctx.sampleRate);
+   const data=hiss.getChannelData(0);
+   for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
+   /* a little courtyard echo for the melody only */
+   send=ctx.createGain(); send.gain.value=.2;
+   const delay=ctx.createDelay(1), back=ctx.createGain(), damp=filter('lowpass',2100,.5,out);
+   delay.delayTime.value=.23; back.gain.value=.24;
+   send.connect(delay); delay.connect(damp); delay.connect(back); back.connect(delay);
+   step=0; bpm=MOODS[wanted].bpm; mood=wanted; next=ctx.currentTime+.08;
+   schedule(); timer=setInterval(schedule,90);
+  },
+  stop(){ if(timer) clearInterval(timer); timer=0; ctx=null; out=null; send=null; },
+  /* short sounds for things the guest touches, in the same key */
+  effect(kind,degree){
+   if(!ctx||!timer) return;
+   const t=ctx.currentTime+.01, scale=[0,2,4,7,9,12,14,16,19,21,24], note=scale[Math.abs(degree||0)%scale.length];
+   if(kind==='chime'){ pluck(t,hz(note+12),.3,1.1); osc('sine',hz(note+24),t,t+.9,voice(t,.04,.004,0,.8)); }
+   else if(kind==='sparkle'){ [0,4,7,12].forEach((s,i)=>pluck(t+i*.07,hz(note+s),.25,.9)); }
+   else if(kind==='cheer'){ [0,4,7,9,12,16].forEach((s,i)=>flute(t+i*.09,hz(s),.16,1.1)); clap(t+.56); clap(t+.74); }
+   else if(kind==='throw'){ const g=voice(t,.12,.08,0,.3), f=filter('bandpass',500,1.6,g), src=ctx.createBufferSource(); src.buffer=hiss; src.connect(f); f.frequency.setValueAtTime(500,t); f.frequency.exponentialRampToValueAtTime(2600,t+.3); src.start(t); src.stop(t+.45); pluck(t+.05,hz(note+7),.2,.8); }
+   else if(kind==='pop'){ const o=osc('sine',760,t,t+.12,voice(t,.2,.002,0,.09)); o.frequency.exponentialRampToValueAtTime(190,t+.09); noise(t,.04,'highpass',1800,.6,.09); }
+   else if(kind==='bell') bell(t,2);
+   else if(kind==='splash') noise(t,.45,'lowpass',1500,.4,.14);
+   else if(kind==='drum'){ STROKE.dha(t,1.35); na(t+.12,.9); ge(t+.24,1); }
+   else if(kind==='tap') STROKE[degree%2?'tin':'na'](t,1.2);
+   else if(kind==='beat'){ kick(t); clap(t+.18); kick(t+.36); clap(t+.54); }
+  }
+ };
+}
+
 (function(){
 'use strict';
 const DATA={"side": "groom", "chants": [], "events": [{"id": "mata-pujan", "name": "Mata Pujan", "start": "2027-01-23T09:00:00+05:30", "scope": "groom", "location": "Own residence, Vyas Colony, Barnagar, Dist. Ujjain", "map": "https://maps.app.goo.gl/KYkqbAMBTGF4jjPD6", "action": "Light the diyas", "done": "The diyas are glowing.", "delay": 3900}, {"id": "carnival", "name": "Carnival", "start": "2027-01-24T13:00:00+05:30", "scope": "both", "location": "Shanti Vatika, Badnagar, Dist. Ujjain", "map": "https://maps.app.goo.gl/W97w3jG6VVYHU8m57", "action": "Spin the wheel", "done": "The fair is all lit up!", "delay": 3900}, {"id": "dj-night", "name": "DJ Night", "start": "2027-01-24T19:30:00+05:30", "scope": "both", "location": "Shanti Vatika, Badnagar, Dist. Ujjain", "map": "https://maps.app.goo.gl/W97w3jG6VVYHU8m57", "action": "Drop the beat", "done": "The dance floor is alive!", "delay": 4200}, {"id": "procession", "name": "Procession", "start": "2027-01-25T16:00:00+05:30", "scope": "groom", "location": "Shanti Vatika, Badnagar, Dist. Ujjain", "map": "https://maps.app.goo.gl/W97w3jG6VVYHU8m57", "action": "Join the baraat", "done": "The baraat is on its way!", "delay": 4200}, {"id": "reception", "name": "Reception", "start": "2027-01-25T19:00:00+05:30", "scope": "both", "location": "Shanti Vatika, Badnagar, Dist. Ujjain", "map": "https://maps.app.goo.gl/W97w3jG6VVYHU8m57", "action": "Let the garden bloom", "done": "The garden is in full bloom.", "delay": 3900}, {"id": "lagan-fere", "name": "Lagan Fere", "start": "2027-01-26T00:15:00+05:30", "scope": "both", "location": "Shanti Vatika, Badnagar, Dist. Ujjain", "map": "https://maps.app.goo.gl/W97w3jG6VVYHU8m57", "action": "Take the seven steps", "done": "Round the sacred fire, together.", "delay": 9200}]};
@@ -842,10 +1005,12 @@ function tick(){
 function startClock(){tick(); if(clockTimer||document.hidden) return; clockTimer=setInterval(tick,1000);}
 function stopClock(){if(clockTimer) clearInterval(clockTimer); clockTimer=0;}
 
-/* ---------- music and optional recorded chanting ---------- */
-let audio,master,playing=false,wantMusic=true,loop=0,pausedByHide=false;
-let chanting=false, chantedOnEntry=false, chantAt=0;
+/* ---------- shaadi music and optional recorded chanting ---------- */
+let audio,master,playing=false,wantMusic=true,pausedByHide=false;
+let chanting=false, chantWaiting=false, unlocked=false, chantAt=0;
+const tune=createTune();
 const chants=DATA.chants.map(c=>{const a=new Audio(c.src); a.preload='auto'; return a;});
+const MOOD={'mata-pujan':'ritual',carnival:'play','dj-night':'dance',procession:'play',reception:'romance','lagan-fere':'ritual'};
 function paint(){
  const b=$('#music'), label=playing?'Pause music':'Play music';
  b.setAttribute('aria-pressed',playing?'true':'false');
@@ -853,40 +1018,45 @@ function paint(){
 }
 function level(){
  if(!master||!audio) return;
- const target=chanting?0.12:1;
- try{master.gain.setTargetAtTime(target,audio.currentTime,.3);}catch(e){master.gain.value=target;}
-}
-function melody(){
- if(!audio||!master) return;
- [0,7,12,14,16,14,12,7,5,9,12,16,19,16,14,7].forEach((note,i)=>{
-  const t=audio.currentTime+i*.54, osc=audio.createOscillator(), gain=audio.createGain();
-  osc.frequency.value=220*2**(note/12);
-  gain.gain.setValueAtTime(0,t);
-  gain.gain.linearRampToValueAtTime(.06,t+.04);
-  gain.gain.exponentialRampToValueAtTime(.0001,t+2.3);
-  osc.connect(gain); gain.connect(master);
-  osc.start(t); osc.stop(t+2.4);
- });
+ const target=chanting?0.1:0.9;
+ try{master.gain.setTargetAtTime(target,audio.currentTime,.35);}catch(e){master.gain.value=target;}
 }
 function startMusic(){
  if(playing||!wantMusic||typeof AudioContext!=='function') return;
  try{
-  if(!audio||audio.state==='closed'){audio=new AudioContext(); master=audio.createGain(); master.connect(audio.destination);}
+  if(!audio||audio.state==='closed'){
+   audio=new AudioContext(); master=audio.createGain();
+   const glue=audio.createDynamicsCompressor(); master.connect(glue); glue.connect(audio.destination);
+   if(glue.threshold){glue.threshold.value=-12; glue.knee.value=18; glue.ratio.value=4; glue.attack.value=.004; glue.release.value=.18;}
+  }
  }catch(e){return;}
  const run=()=>{
   if(playing||!wantMusic||!audio||audio.state!=='running') return;
-  level(); melody();
-  loop=setInterval(melody,8640);
+  level(); tune.setMood(MOOD[current]||'festive'); tune.start(audio,master);
   playing=true; paint();
  };
  if(audio.state==='running') run();
  else {const pending=audio.resume(); if(pending&&pending.then) pending.then(run).catch(()=>{});}
 }
 function stopMusic(){
- if(loop) clearInterval(loop);
- loop=0; playing=false;
+ tune.stop(); playing=false;
  if(audio){const gone=audio; audio=null; master=null; try{gone.close()}catch(e){}}
  paint();
+}
+function sound(kind,degree){ if(playing&&wantMusic) tune.effect(kind,degree); }
+
+/* Chanting plays on arriving at Lagan Fere. Phones only allow that later start
+   if each recording was first touched during a tap, so unlock them silently. */
+function unlockChants(){
+ if(unlocked||!chants.length) return;
+ unlocked=true;
+ chants.forEach((a,i)=>{
+  if(chanting&&chantAt===i) return;
+  a.muted=true;
+  const rest=()=>{ if(chanting&&chantAt===i) return; a.pause(); try{a.currentTime=0}catch(e){} a.muted=false; };
+  const started=a.play();
+  if(started&&started.then) started.then(rest).catch(()=>{a.muted=false; unlocked=false;}); else rest();
+ });
 }
 function paintChant(){
  $$('[data-chant]').forEach(b=>{b.setAttribute('aria-pressed',chanting?'true':'false'); b.textContent=chanting?'Pause chanting':'Play Vedic chanting';});
@@ -894,18 +1064,23 @@ function paintChant(){
 function playChant(index){
  if(!chants.length) return;
  chants.forEach(a=>a.pause());
- chanting=true; chantAt=index||0; level(); paintChant();
+ chanting=true; chantWaiting=false; chantAt=index||0; level(); paintChant();
  const track=chants[chantAt];
+ track.muted=false;
  track.onended=()=>{if(!chanting) return; if(chantAt+1<chants.length) playChant(chantAt+1); else stopChant();};
  try{track.currentTime=0;}catch(e){}
  const started=track.play();
- if(started&&started.then) started.then(()=>{chantedOnEntry=true;}).catch(()=>stopChant()); else chantedOnEntry=true;
+ if(started&&started.then) started.catch(()=>{stopChant(); chantWaiting=current==='lagan-fere';});
 }
-function stopChant(){chanting=false; chants.forEach(a=>a.pause()); level(); paintChant();}
-function entrySound(){startMusic(); if(chants.length&&!chantedOnEntry&&wantMusic&&!chanting) playChant(0);}
+function stopChant(){chanting=false; chantWaiting=false; chants.forEach(a=>a.pause()); level(); paintChant();}
+function arriveChant(id){
+ if(!chants.length) return;
+ if(id==='lagan-fere'){ if(wantMusic) playChant(0); }
+ else stopChant();
+}
 $('#music').onclick=()=>{
- if(playing){wantMusic=false; stopMusic(); if(chanting) stopChant();}
- else {wantMusic=true; startMusic();}
+ if(playing){wantMusic=false; stopMusic(); stopChant();}
+ else {wantMusic=true; startMusic(); if(current==='lagan-fere') playChant(0);}
 };
 $$('[data-chant]').forEach(b=>b.onclick=()=>{if(chanting) stopChant(); else playChant(0);});
 
@@ -1113,6 +1288,8 @@ function show(id,quiet){
  document.title=(id==='welcome'?'':nameOf(id)+' · ')+'Animesh & Komal · 25 January 2027';
  if(id==='welcome') startClock(); else stopClock();
  startFx(id);
+ tune.setMood(MOOD[id]||'festive');
+ arriveChant(id);
  if(!quiet) $('#h-'+id).focus({preventScroll:true});
  if(id==='blessings'&&jumpToVerse){jumpToVerse=false; setTimeout(()=>$('#keepsake').scrollIntoView({block:'start'}),50);}
 }
@@ -1123,7 +1300,7 @@ function enter(animated){
  else {gate.inert=true; gate.hidden=true;}
 }
 function closeDoors(){
- cancelAdvance(); stopFx(); stopClock(); resetPheras(); clearTimeout(hideGate);
+ cancelAdvance(); stopFx(); stopClock(); resetPheras(); clearTimeout(hideGate); stopChant(); tune.setMood('festive');
  if(current){page(current).classList.remove('on'); current='';}
  $$('.page').forEach(p=>p.classList.remove('leaving','on'));
  opened=false; stage.inert=true; document.body.classList.add('closed');
@@ -1141,7 +1318,7 @@ function render(){
 }
 function openInvite(){
  if(opened) return;
- entrySound();
+ startMusic(); unlockChants();
  enter(true);
  history.pushState(null,'','#welcome');
  show('welcome',true);
@@ -1175,13 +1352,15 @@ function gesture(e){
  const t=e.target;
  if(!wantMusic||(t&&t.closest&&t.closest('#music,[data-chant]'))) return;
  if(!playing) startMusic();
- if(opened&&chants.length&&!chantedOnEntry&&!chanting) playChant(0);
+ if(chantWaiting&&current==='lagan-fere') playChant(0);
+ if(opened) unlockChants();
 }
 /* touch screens only unlock audio on release, so listen for both ends of a tap */
 for(const type of ['pointerdown','pointerup','keydown']) document.addEventListener(type,gesture);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
-  stopClock(); stopFx(); cancelAdvance(); if(chanting) stopChant();
+  stopClock(); stopFx(); cancelAdvance();
+  if(chanting){stopChant(); chantWaiting=true;}
   if(playing){pausedByHide=true; stopMusic();}
  }else{
   if(current==='welcome') startClock();
