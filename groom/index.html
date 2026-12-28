@@ -404,6 +404,8 @@ body.closed #progress{display:none}
 .act .approach{transform:translate(-22px,0) scale(1.22)}
 .act .fire{transform:scale(1.32)}
 .tile{opacity:.08}
+/* nothing flickers until it has been lit, which spares the phone */
+.page.on:not(.act) .ignite *,.page.on:not(.act) .lit *{animation:none}
 .d1{animation-delay:-.4s!important}
 .d2{animation-delay:-.9s!important}
 .d3{animation-delay:-1.3s!important}
