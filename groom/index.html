@@ -263,9 +263,10 @@ summary:active{background:#ffffff14}
 summary time{font-size:clamp(22px,6vw,30px);line-height:1;text-align:center;border-right:1px solid #dfc98a66;padding-right:8px}
 summary time span,summary .label{display:block;font-size:12px;letter-spacing:.08em}
 summary strong{font-weight:400;font-size:clamp(20px,4.5vw,28px)}
-.scene{width:min(230px,78%);margin:2px auto 8px;overflow:hidden}
-.scene svg{width:100%;height:auto;display:block}
+.scene{width:min(230px,78%);margin:2px auto 8px;overflow:hidden;cursor:pointer}
+.scene svg{width:100%;height:auto;display:block;pointer-events:none}
 .scene:active{scale:1.04}
+details.tapped .scene{animation:nudge .45s ease}
 .info{padding:0 4px 16px 8px;font-size:clamp(16px,4.2vw,18px)}
 .info p{margin-bottom:8px}
 .info a,.action{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -329,6 +330,7 @@ main.live details.seen[open].tapped .ball{animation-duration:.45s}
 @keyframes breathe{50%{opacity:.7}}
 @keyframes fall{to{transform:translate(10vw,105vh) rotate(520deg)}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes nudge{50%{transform:scale(1.08)}}
 @keyframes flicker{40%{transform:scale(.94,1.08)}70%{transform:scale(1.06,.9);opacity:.75}}
 @keyframes pulse{50%{opacity:.8;transform:scale(1.12)}}
 @keyframes sway{50%{transform:rotate(7deg)}}
@@ -439,7 +441,7 @@ main.live details[open].seen .ember.e{animation-delay:1.3s}
   <section class="events" id="celebrations">
    <p class="label">23 – 26 January 2027</p>
    <h2 class="script">The Celebrations</h2>
-   <p>Tap an event for the map pin and calendar.</p>
+   <p>Tap an illustration to open the next celebration.</p>
    <div id="list"></div>
    <figure class="shloka" id="shloka">
     <p class="label">At Lagan Fere · Excerpt · Rigveda 10.85.36 · opening line</p>
@@ -447,7 +449,8 @@ main.live details[open].seen .ember.e{animation-delay:1.3s}
     <p class="iast">Gṛbhṇāmi te saubhagatvāya hastam</p>
     <p class="pron">gribh-naa-mi tay sow-bha-gat-vaa-ya has-tam</p>
     <p class="gloss">I take your hand for good fortune.</p>
-    <button type="button" id="listen" class="action" hidden aria-pressed="false" aria-describedby="speak-note">Listen</button>
+    
+    <button type="button" id="listen" class="action" aria-pressed="false" aria-describedby="speak-note">Replay</button>
     <p id="speak-note" class="hint">Approximate spoken pronunciation, not Vedic chanting.</p>
    </figure>
    <button class="action" id="all">Save all six events</button>
@@ -523,25 +526,39 @@ const io=typeof IntersectionObserver==='function'&&new IntersectionObserver(entr
   else entry.target.classList.remove('seen');
  }
 },{rootMargin:'40px',threshold:.2});
-let syncing=false;
+let syncing=false, recited=false;
+function pulse(row){
+ row.classList.remove('tapped');
+ row.classList.add('tapped');
+ setTimeout(()=>row.classList.remove('tapped'),520);
+}
+function showEvent(row){
+ syncing=true;
+ for(const other of $('#list').children) if(other!==row) other.open=false;
+ row.open=true;
+ syncing=false;
+ pulse(row);
+ if(row.fere && !recited){recited=true; recite();}
+}
 events.forEach((e,i)=>{
  const row=document.createElement('details');
  row.className='event';
+ row.fere=e.name==='Lagan Fere';
  row.innerHTML=`<summary><time datetime="2027-01-${String(e.day).padStart(2,'0')}">${e.day}<span class="label">Jan</span></time><strong>${e.name}<span class="label">${e.weekday} · ${e.hour}</span></strong></summary><div class="scene ${sceneClass[e.scene]}" aria-hidden="true">${scenes[e.scene]}</div><div class="info"><p>${e.note}</p><p>${e.location}</p>${pinLink(e.map)}<a download="${e.name}.ics" href="${calendar([e])}">Add to calendar</a></div>`;
  row.open=i===0;
- row.ontoggle=()=>{
-  if(syncing) return;
-  row.classList.remove('tapped');
-  row.classList.add('tapped');
-  setTimeout(()=>row.classList.remove('tapped'),520);
-  if(!row.open) return;
-  syncing=true;
-  for(const other of $('#list').children) if(other!==row) other.open=false;
-  syncing=false;
- };
+ row.ontoggle=()=>{if(!syncing && row.open) showEvent(row);};
  if(io) io.observe(row); else row.classList.add('seen');
  $('#list').append(row);
 });
+$('#list').onclick=e=>{
+ const scene=e.target.closest&&e.target.closest('.scene');
+ if(!scene) return;
+ const row=scene.closest('details');
+ const rows=[...$('#list').children];
+ const index=rows.indexOf(row);
+ pulse(row);
+ if(index>=0 && index<rows.length-1) showEvent(rows[index+1]);
+};
 $('#all').onclick=()=>{
  const a=document.createElement('a');
  a.href=calendar(events); a.download='Animesh-Komal.ics'; a.click();
@@ -657,9 +674,11 @@ function chantVoice(){
  if(!voice||/^en/i.test(voice.lang)) return null;
  return voice;
 }
+const verses=['गृभ्णामि ते सौभगत्वाय हस्तम्'];
+let talk=0;
 function paintListen(on){
  const b=$('#listen');
- b.textContent=on?'Stop':'Listen';
+ b.textContent=on?'Stop':'Replay';
  b.setAttribute('aria-pressed',on?'true':'false');
 }
 function finishSpeech(){
@@ -669,30 +688,38 @@ function finishSpeech(){
  if(playing&&wantMusic) level();
  else if(restore&&wantMusic) startMusic();
 }
-$('#listen').onclick=()=>{
- if(typeof speechSynthesis==='undefined') return;
- if(speaking){speechSynthesis.cancel(); finishSpeech(); return;}
+function recite(){
+ if(typeof speechSynthesis==='undefined' || speaking) return;
+ const list=speechSynthesis.getVoices?speechSynthesis.getVoices():[];
  const voice=chantVoice();
- if(!voice) return;
+ if(list.length && !voice) return;
+ const token=++talk;
  musicWasOn=!!(playing&&wantMusic);
  speaking=true;
  if(playing) level();
  paintListen(true);
- const line=new SpeechSynthesisUtterance('गृभ्णामि ते सौभगत्वाय हस्तम्');
- line.voice=voice;
- line.lang=/^sa/i.test(voice.lang)?voice.lang:'hi-IN';
- if(/^en/i.test(line.lang)||/^en/i.test(voice.lang)){finishSpeech(); return;}
- line.rate=.85;
- line.onend=finishSpeech;
- line.onerror=finishSpeech;
+ let index=0;
+ const next=()=>{
+  if(token!==talk) return;
+  if(!speaking || index>=verses.length){finishSpeech(); return;}
+  const line=new SpeechSynthesisUtterance(verses[index++]);
+  if(voice){line.voice=voice; line.lang=voice.lang;}
+  else line.lang='hi-IN';
+  if(/^en/i.test(line.lang)){finishSpeech(); return;}
+  line.rate=.85;
+  line.onend=()=>{if(token===talk) next();};
+  line.onerror=()=>{if(token===talk) finishSpeech();};
+  speechSynthesis.speak(line);
+ };
  speechSynthesis.cancel();
- speechSynthesis.speak(line);
-};
-if(typeof speechSynthesis!=='undefined'){
- const showListen=()=>{if(chantVoice()) $('#listen').removeAttribute('hidden');};
- showListen();
- if(speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', showListen);
+ next();
 }
+function stopTalk(){
+ talk++;
+ if(typeof speechSynthesis!=='undefined') speechSynthesis.cancel();
+ finishSpeech();
+}
+$('#listen').onclick=()=>{if(speaking) stopTalk(); else recite();};
 startMusic();
 if(document.addEventListener){
  document.addEventListener('pointerdown', gesture);
