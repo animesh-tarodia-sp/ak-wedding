@@ -377,9 +377,9 @@ h1:focus,h2:focus{outline:none}
 .page.static{background:radial-gradient(ellipse at 50% 0,#fffdf6,#f4e3c0 75%,#e7cc9b);color:var(--pine)}
 .page.static,.page.static *{animation:none!important;transition:none!important}
 .page.static .scroll{display:flex;flex-direction:column}
-.reading{width:min(100%,36rem);margin:auto;padding:calc(var(--sat) + 52px) 16px calc(18px + var(--sab))}
-.reading .label{color:var(--gold)}
-.reading h2{font-size:clamp(40px,11vw,60px);color:#7a1f2c;margin:2px 0 8px}
+.reading-column{width:min(100%,36rem);margin:auto;padding:calc(var(--sat) + 52px) 16px calc(18px + var(--sab))}
+.reading-column .label{color:var(--gold)}
+.reading-column h2{font-size:clamp(40px,11vw,60px);color:#7a1f2c;margin:2px 0 8px}
 .tablet{border:1.5px solid #c99a4a;outline:1px solid #c99a4a88;outline-offset:5px;border-radius:18px;padding:16px 12px;background:#fffaf0;box-shadow:0 12px 30px #6b3b0822}
 .tablet .verse{font-size:clamp(20px,5.4vw,29px);line-height:1.75;color:#7a1f2c;margin-top:6px}
 .tablet .iast{font-style:italic;font-size:clamp(15px,4vw,18px);margin-top:8px}
@@ -389,8 +389,8 @@ h1:focus,h2:focus{outline:none}
 .player .pill.gold{color:#2c1a06}
 .credit{margin-top:10px;font:13px/1.5 system-ui,-apple-system,sans-serif;color:#4a3a22}
 .credit a{color:#7a1f2c;text-underline-offset:3px}
-.reading .controls{margin-top:16px}
-.reading .step{background:#193f35;color:var(--cream)}
+.reading-column .controls{margin-top:16px}
+.reading-column .step{background:#193f35;color:var(--cream)}
 body.reading #progress a span{background:#193f3544;box-shadow:none}
 body.reading #progress a.done span{background:#b9873a}
 body.reading #progress a[aria-current="page"] span{background:#193f35}
@@ -550,7 +550,6 @@ body.closed #progress{display:none}
 .page.on .spin{animation:spin 44s linear infinite}
 .page.on .counter{animation:spin 44s linear infinite reverse}
 .page.on .spin-slow{animation:spin 120s linear infinite}
-.page.on .hop{animation:hop 1.8s ease-in-out infinite}
 .page.on .dance{animation:dance 1s ease-in-out infinite}
 .page.on.act .dance{animation-duration:.5s}
 .page.on .thump{animation:thump 1s ease-in-out infinite}
@@ -589,7 +588,6 @@ body.closed #progress{display:none}
 @keyframes bob{50%{transform:translateY(-7px)}}
 @keyframes float{50%{transform:translate(6px,-22px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes hop{50%{transform:translateY(-9px)}}
 @keyframes dance{50%{transform:translateY(-5px) rotate(2.5deg)}}
 @keyframes thump{50%{transform:scale(1.12)}}
 @keyframes eq{from{transform:scaleY(.25)}}
@@ -856,7 +854,7 @@ body.closed #progress{display:none}
 
 <section class="page static" id="page-vedic-blessing" data-route="vedic-blessing" aria-labelledby="h-vedic-blessing">
  <div class="scroll">
-  <article class="reading">
+  <article class="reading-column">
    <p class="label">Before the pheras · Lagan Fere</p>
    <h2 class="script" id="h-vedic-blessing" tabindex="-1">Vedic Blessing</h2>
    <div class="tablet">
