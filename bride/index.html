@@ -483,8 +483,8 @@ const couple=[
 ];
 $('h1').innerHTML=(bride?couple.reverse():couple).join('<small>&amp;</small>');
 const venue='Shanti Vatika, Badnagar, Dist. Ujjain', home='Kamed, Dist. Ratlam';
-const pin=place=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place+', Madhya Pradesh, India');
-const pinLink=place=>'<a href="'+pin(place)+'" target="_blank" rel="noopener"><svg class="pin" aria-hidden="true"><use href="#pinshape"/></svg>Map pin</a>';
+const homePin='https://maps.app.goo.gl/bVF9HQ81dopWwpxk8', venuePin='https://maps.app.goo.gl/W97w3jG6VVYHU8m57';
+const pinLink=url=>'<a href="'+url+'" target="_blank" rel="noopener"><svg class="pin" aria-hidden="true"><use href="#pinshape"/></svg>Map pin</a>';
 const sceneClass={diya:'scene-diya',carnival:'scene-carnival',disco:'scene-disco',horse:'scene-horse',floral:'scene-floral',fire:'scene-fire'};
 const scenes={
  diya:'<svg viewBox="0 0 160 108" class="illu"><ellipse class="glow" cx="80" cy="78" rx="34" ry="9"/><path d="M46 70c2 16 14 24 34 24s32-8 34-24c-8 7-60 7-68 0z" fill="#c4622d"/><path d="M40 68c6 4 16 8 40 8s34-4 40-8c-8 10-18 14-40 14S48 78 40 68z" fill="#a34b22"/><ellipse cx="80" cy="67" rx="32" ry="8" fill="#e39a55"/><ellipse cx="80" cy="67" rx="18" ry="4" fill="#f8e0b0"/><g class="flame"><path d="M80 66c8 0 13-14 5-26-2 8-5 10-5 10s-3-4-6-11c-5 12-2 27 6 27z" fill="#ffcf5a"/><path d="M80 64c4 0 6-8 2-15-1 5-3 5-2 1 0 6-2 8 0 14z" fill="#fff6cf"/></g></svg>',
@@ -505,18 +505,18 @@ const program=[
 var events=program.map(([day,time,name,note,scene])=>{
  const start=new Date(`2027-01-${day}T${time.slice(0,2)}:${time.slice(2)}:00+05:30`);
  const format=options=>start.toLocaleString('en-US',{timeZone:'Asia/Kolkata',...options});
- return {day,name,note,scene,start,weekday:format({weekday:'long'}),hour:format({hour:'numeric',minute:'2-digit'}),location:day===23?'Own residence, '+home:venue};
+ return {day,name,note,scene,start,weekday:format({weekday:'long'}),hour:format({hour:'numeric',minute:'2-digit'}),location:day===23?'Own residence, '+home:venue,map:day===23?homePin:venuePin};
 });
 function calendar(items){
  const utc=date=>date.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AK//Wedding 2027//EN'];
  for(const e of items){
   const scope=e.day===23||e.name.includes('Procession')?'bride':'both';
-  lines.push('BEGIN:VEVENT','UID:ak2027-'+e.start.getTime()+'-'+scope+'@animesh-tarodia-sp.github.io','DTSTAMP:'+utc(new Date()),'DTSTART:'+utc(e.start),'SUMMARY:Komal & Animesh - '+e.name,'LOCATION:'+e.location.replaceAll(',','\\,'),'END:VEVENT');
+  lines.push('BEGIN:VEVENT','UID:ak2027-'+e.start.getTime()+'-'+scope+'@animesh-tarodia-sp.github.io','DTSTAMP:'+utc(new Date()),'DTSTART:'+utc(e.start),'SUMMARY:Komal & Animesh - '+e.name,'LOCATION:'+e.location.replaceAll(',','\\,'),'URL:'+e.map,'DESCRIPTION:'+e.map,'END:VEVENT');
  }
  return URL.createObjectURL(new Blob([[...lines,'END:VCALENDAR',''].join('\r\n')],{type:'text/calendar;charset=utf-8'}));
 }
-$('#map').href=pin(venue);
+$('#map').href=venuePin;
 const io=typeof IntersectionObserver==='function'&&new IntersectionObserver(entries=>{
  for(const entry of entries){
   if(entry.isIntersecting) entry.target.classList.add('seen');
@@ -527,7 +527,7 @@ let syncing=false;
 events.forEach((e,i)=>{
  const row=document.createElement('details');
  row.className='event';
- row.innerHTML=`<summary><time datetime="2027-01-${String(e.day).padStart(2,'0')}">${e.day}<span class="label">Jan</span></time><strong>${e.name}<span class="label">${e.weekday} · ${e.hour}</span></strong></summary><div class="scene ${sceneClass[e.scene]}" aria-hidden="true">${scenes[e.scene]}</div><div class="info"><p>${e.note}</p><p>${e.location}</p>${pinLink(e.day===23?home:venue)}<a download="${e.name}.ics" href="${calendar([e])}">Add to calendar</a></div>`;
+ row.innerHTML=`<summary><time datetime="2027-01-${String(e.day).padStart(2,'0')}">${e.day}<span class="label">Jan</span></time><strong>${e.name}<span class="label">${e.weekday} · ${e.hour}</span></strong></summary><div class="scene ${sceneClass[e.scene]}" aria-hidden="true">${scenes[e.scene]}</div><div class="info"><p>${e.note}</p><p>${e.location}</p>${pinLink(e.map)}<a download="${e.name}.ics" href="${calendar([e])}">Add to calendar</a></div>`;
  row.open=i===0;
  row.ontoggle=()=>{
   if(syncing) return;
