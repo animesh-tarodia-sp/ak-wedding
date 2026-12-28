@@ -246,7 +246,10 @@ h1:focus,h2:focus{outline:none}
 .page.on .layer{will-change:transform,opacity}
 .L-light,.L-mare{pointer-events:none}
 /* the flower canopy waits low and rises as Komal sets off */
-.lift{transform:translateY(34px);transition:transform 1.5s cubic-bezier(.3,.7,.3,1)}
+.lift{transform:translateY(34px);transition:transform 1.8s cubic-bezier(.34,1.3,.5,1)}
+.spot{opacity:0;transition:opacity 1s ease}
+.page.lifted .spot{opacity:.7}
+.page.finale .spot{opacity:1}
 .page.lifted .lift{transform:none}
 .swaying .canopy-art{animation:canopy-sway 1.2s ease-in-out}
 
@@ -940,7 +943,7 @@ body.closed #progress{display:none}
 /* Every touchable thing has its own voice, and every scene a quiet ambience.
    Sounds are synthesised on the device (nothing is fetched); any real
    recordings embedded at build time take their place when they decode. */
-function createSounds(recordings){
+function createSounds(recordings,mix={}){
  const TAU=Math.PI*2;
  let seed=11;
  const noise=()=>{seed=(seed*16807)%2147483647; return seed/1073741823.5-1;};
@@ -1091,6 +1094,9 @@ function createSounds(recordings){
   'brother-cheer':[.65,3,(sr,k)=>{const d=make(sr,.9); skin(d,sr,0,.45); stick(d,sr,.16,.5); jingle(d,sr,.14,.3,9,.1,2400+k*300,4200+k*300); pluck(d,sr,.16,hz([14,16,18,21][k%4]),.3,6); return d;}],
   'petal-sway':[.55,2,sr=>{const d=make(sr,1.2); rustle(d,sr,0,.7,.8); [21,26,30].forEach((s,i)=>pluck(d,sr,.12+i*.14,hz(s),.18,5)); return d;}],
   'flower-wave':[.7,1,sr=>{const d=make(sr,2.6); burst(d,sr,0,1.3,.55,'bandpass',1200,.7,u=>Math.sin(Math.PI*u)*u*1.6); rustle(d,sr,.3,1.4,.6); [2,9,14,18,21,26,30,33].forEach((s,i)=>pluck(d,sr,.5+i*.12,hz(s),.24,2.6)); jingle(d,sr,.9,1.2,24,.06,3600,7600); return d;}],
+  /* her anklets, one for each step, and the swish of the turning lehenga */
+  payal:[.7,2,(sr,k)=>{const d=make(sr,.45); jingle(d,sr,0,.05,8,.14,3400+k*260,6200); pluck(d,sr,.01,hz(k%2?21:19),.14,9); return d;}],
+  twirl:[.55,1,sr=>{const d=make(sr,2.6); burst(d,sr,0,2.2,.4,'bandpass',1900,.8,u=>Math.sin(Math.PI*u)*(.7+.3*Math.sin(u*25))); jingle(d,sr,.2,1.9,30,.05,3800,8000); [12,16,19,24,28].forEach((s,i)=>pluck(d,sr,.2+i*.3,hz(s),.2,3)); return d;}],
   /* Lagan Fere */
   'mala-lift':[.6,2,sr=>{const d=make(sr,1); burst(d,sr,0,.6,.5,'bandpass',2200,.7,u=>Math.sin(Math.PI*u)); jingle(d,sr,.05,.5,18,.08,3000,6000); return d;}],
   'mala-on':[.65,2,sr=>{const d=make(sr,1.6); rustle(d,sr,0,.35,.8); bellStrike(d,sr,.12,1175,.35,3.4); bellStrike(d,sr,.34,1480,.3,3.8); return d;}],
@@ -1108,7 +1114,7 @@ function createSounds(recordings){
   'amb-fire':[.24,1,sr=>{const d=make(sr,3); crackle(d,sr,0,2.8,85,.9); burst(d,sr,0,3,.2,'lowpass',420,.7,u=>.6+.4*Math.sin(u*19)); return d;}]
  };
  /* how many different takes a sound has; the rest always sound the same */
- const VARIANTS={clop:4,diya:9,namaste:2,'brother-cheer':4,tile:5,dhol:2,bud:5,'amb-birds':2,'amb-crowd':3};
+ const VARIANTS={payal:2,clop:4,diya:9,namaste:2,'brother-cheer':4,tile:5,dhol:2,bud:5,'amb-birds':2,'amb-crowd':3};
  /* page turns and doors keep sounding while the next scene appears */
  const PASSING=new Set(['gates','welcome-bell','door-close','next','click']);
  /* what each scene will need, made ready ahead of the first touch */
@@ -1120,7 +1126,7 @@ function createSounds(recordings){
   procession:['dhol','horse-neigh','clop','hooves','horse-paw','harness','lantern','firework','arrival'],
   'welcome-procession':['gate-open','gate-latch','aarti','basket','cheer'],
   reception:['bud','fountain','lights','rose','bangles','bud-touch','cheer'],
-  'phoolon-ki-chadar':['chadar-lift','brother-cheer','petal-sway','flower-wave','bangles','cheer'],
+  'phoolon-ki-chadar':['chadar-lift','brother-cheer','petal-sway','flower-wave','payal','twirl','bangles','cheer'],
   'lagan-fere':['mala-lift','mala-on','knot','fire-offer','conch','phera','temple-bell','basket','not-yet'],
   blessings:['wish','firework','click']
  };
@@ -1139,7 +1145,7 @@ function createSounds(recordings){
  };
 
  let ctx=null, bus=null, enabled=true, place='', beat=0, ambient=[], warming=0;
- const cache=new Map(), buffers=new Map(), real=new Map(), active=new Map();
+ const cache=new Map(), buffers=new Map(), real=new Map(), active=new Map(), recent=[];
  function render(name,k,sr){
   const key=name+':'+k+':'+sr;
   let data=cache.get(key);
@@ -1187,6 +1193,14 @@ function createSounds(recordings){
   if(!ambientSound){
    active.set(name,list);
    while(list.length>=spec[1]) silence([list.shift()]); /* never pile up copies */
+   if(mix.voices){ /* nor too many different things at once: the oldest gives way */
+    let sounding=0; for(const other of active.values()) sounding+=other.length;
+    while(sounding>=mix.voices){
+     const [other,old]=recent.shift(), at=other.indexOf(old);
+     if(at>=0){other.splice(at,1); silence([old]); sounding--;}
+    }
+    recent.push([list,source]);
+   }
   }
   list.push(source);
   source.onended=()=>{const i=list.indexOf(source); if(i>=0) list.splice(i,1);};
@@ -1212,8 +1226,8 @@ function createSounds(recordings){
   recorded(name){return real.has(name);},
   attach(context,destination){
    if(ctx===context) return;
-   ctx=context; buffers.clear(); active.clear(); ambient=[]; real.clear();
-   bus=context.createGain(); bus.gain.value=.9; bus.connect(destination);
+   ctx=context; buffers.clear(); active.clear(); ambient=[]; real.clear(); recent.length=0;
+   bus=context.createGain(); bus.gain.value=mix.level===undefined?.9:mix.level; bus.connect(destination);
    for(const [name,base64] of Object.entries(recordings||{})){
     if(!context.decodeAudioData) continue;
     const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
@@ -1230,7 +1244,7 @@ function createSounds(recordings){
    hush(true); place=name; beat=0; warm();
   },
   tick(){ /* called once a second */
-   if(!ctx||!enabled||!AMBIENCE[place]) return;
+   if(!ctx||!enabled||mix.beds===false||!AMBIENCE[place]) return;
    for(const [sound,every,gain] of AMBIENCE[place]){
     const offset=sound==='amb-temple'?4:sound==='party'?6:1;
     if(beat%every===offset%every) start(sound,{degree:beat,gain},true);
@@ -2435,43 +2449,85 @@ function createPlay(env){
 
   procession(page){ return page.querySelector('[data-obj="door"]')?welcome(page):baraat(page); },
 
-  /* Komal's walk to the mandap under the canopy her four brothers carry */
+  /* Komal's walk to the mandap under the canopy her brothers carry */
   'phoolon-ki-chadar'(page){
-   const komal=actorOf(page,'bride'), walk=q(page,'#chadar-komal'), sheet=q(page,'[data-obj="chadar"]');
+   const komal=actorOf(page,'bride'), walk=q(page,'#chadar-komal'), party=q(page,'#chadar-party'), sheet=q(page,'[data-obj="chadar"]');
    const brothers=all(page,'[data-obj="brother"]'), air=q(page,'#chadar-air');
-   let going=false, walked=false, showered=false;
-   const place=u=>{
-    walk.setAttribute('transform',`translate(195 ${(596+16*u).toFixed(1)}) scale(${(.912+.088*u).toFixed(3)})`);
+   const BEAT=.6, PETALS=['#ff8fab','#e8486f','#fff1dc','#ffb02e'];
+   let going=false, walked=false, showered=false, dancing=false, twirled=false;
+   /* start on the song's next beat, so her steps and twirl land with it */
+   const onBeat=fn=>{const wait=env.beat&&!env.reduced()?env.beat():0; if(wait) later(wait*1000,fn); else fn();};
+   const smooth=p=>p*p*(3-2*p);
+   /* how far down the aisle she is; a negative width mirrors her, for the far side of the turn */
+   const place=(u,width=1)=>{
+    const size=.912+.088*u;
+    walk.setAttribute('transform',`translate(195 ${(596+16*u).toFixed(1)}) scale(${(size*width).toFixed(3)} ${size.toFixed(3)})`);
     walk.setAttribute('data-step',String(Math.round(u*100)));
+   };
+   /* brothers, poles, canopy and Komal step forward as one, so nothing comes apart */
+   const advance=(u,bob=0)=>{
+    const k=1+.045*u;
+    party.setAttribute('transform',`translate(195 ${(600+13*u-bob).toFixed(1)}) scale(${k.toFixed(4)}) translate(-195 -600)`);
+    party.setAttribute('data-step',String(Math.round(u*100)));
    };
    const update=guide(page,[
     {done:()=>walked, hint:()=>going?'Komal is on her way…':'Tap Komal to begin her walk', targets:()=>going?[]:[komal]},
-    {done:()=>showered, hint:()=>'Tap Komal again to send the flowers ahead', targets:()=>[komal]}
-   ],()=>'Flowers lead the way to the mandap.');
-   const petals=(x,y,n)=>burst(page,'petal',x,y,n,['#ff8fab','#e8486f','#fff1dc','#ffb02e']);
+    {done:()=>showered, hint:()=>'Tap Komal again to send the flowers ahead', targets:()=>[komal]},
+    {done:()=>twirled, hint:()=>'Komal twirls as her brothers walk with her…', targets:()=>[]}
+   ],()=>'Komal twirls, and her brothers walk with her to the mandap.');
+   const petals=(x,y,n)=>burst(page,'petal',x,y,n,PETALS);
+   const together=()=>brothers.forEach(b=>cue(figure(b),'hop',700));
    function arrive(){
-    going=false; walked=true; place(1); pose(komal,'bride-chadar'); env.sound('cheer',0,0,.5); petals(195,330,70); update();
+    going=false; walked=true; place(1); pose(komal,'bride-chadar'); env.sound('cheer',0,0,.45); petals(195,330,60); cue(sheet,'swaying',1200); update();
    }
-   /* she sets off, looks to her brothers on each side, then to her guests */
+   /* four unhurried steps, a glance to her brothers on each side, then to her guests */
    function begin(){
-    going=true; page.classList.add('lifted'); env.sound('chadar-lift'); update();
-    brothers.forEach((b,i)=>later(env.reduced()?0:i*110,()=>cue(figure(b),'hop',700)));
+    going=true; page.classList.add('lifted'); env.sound('chadar-lift'); together(); update();
     if(env.reduced()){arrive(); return;}
-    animate(2600,p=>place(p*p*(3-2*p)));
-    later(600,()=>pose(komal,'bride-chadar-right'));
-    later(1600,()=>pose(komal,'bride-chadar-left'));
-    later(2700,arrive);
+    onBeat(()=>{
+     const ms=BEAT*4000;
+     animate(ms,p=>place(smooth(p)),arrive);
+     for(let i=0;i<4;i++) later(i*BEAT*1000,()=>env.sound('payal',i));
+     later(BEAT*1000,()=>pose(komal,'bride-chadar-right'));
+     later(BEAT*2500,()=>pose(komal,'bride-chadar-left'));
+    });
+   }
+   /* one graceful turn, drawn as six moments of it */
+   const TURN=[[0,'bride-chadar-twirl',1],[.3,'bride-chadar-turn',1],[.65,'bride-chadar-back',1],[1.15,'bride-chadar-back',-1],[1.6,'bride-chadar-turn',-1],[1.9,'bride-chadar-twirl',1]];
+   function twirl(walkOn){
+    const from=walkOn?0:1;
+    dancing=true; page.classList.add('finale'); env.sound('twirl'); update();
+    const done=()=>{
+     dancing=false; twirled=true; place(1); advance(1); pose(komal,'bride-chadar'); petals(195,420,40); update();
+    };
+    if(env.reduced()){ /* no movement: one still of her skirt in full flare */
+     place(1); advance(1); pose(komal,'bride-chadar-twirl'); dancing=false; twirled=true; update(); return;
+    }
+    let shown=-1;
+    animate(BEAT*4000,p=>{
+     const t=p*BEAT*4;
+     let k=TURN.length-1; while(TURN[k][0]>t) k--;
+     if(k!==shown){shown=k; pose(komal,TURN[k][1]); if(k===2||k===5) petals(195,590,16);}
+     /* each new view opens from a narrower one, which reads as turning */
+     const open=Math.min(1,(t-TURN[k][0])/.16);
+     place(1,TURN[k][2]*(k?.8+.2*open:1));
+     if(walkOn) advance(smooth(p),Math.abs(Math.sin(t/BEAT*Math.PI))*3);
+     else advance(from);
+    },done);
+    if(walkOn) for(let i=0;i<4;i++) later(i*BEAT*1000,()=>env.sound('payal',i));
    }
    function send(){
-    showered=true; env.sound('flower-wave'); cue(figure(komal),'bow',1100); cue(page,'act',60000);
+    showered=true; dancing=true; env.sound('flower-wave'); cue(figure(komal),'bow',1100); cue(page,'act',60000);
     const flight=(x,n)=>toss(air,[x,640],[195,452],n,f=>settle(air,f,500));
-    [70,320,130,260].forEach((x,i)=>later(env.reduced()?0:i*220,()=>flight(x,9)));
-    later(env.reduced()?0:900,()=>petals(195,440,60));
+    [70,320,130,260].forEach((x,i)=>later(env.reduced()?0:i*200,()=>flight(x,9)));
+    later(env.reduced()?0:800,()=>petals(195,440,45));
     update();
+    /* the finale follows by itself once the flowers have landed */
+    if(env.reduced()) twirl(true); else later(BEAT*2000,()=>onBeat(()=>twirl(true)));
    }
    press(komal,()=>{
-    if(going){env.sound('bangles'); return;}
-    if(!walked) begin(); else send();
+    if(going||dancing){env.sound('bangles'); return;}
+    if(!walked) begin(); else if(!showered) send(); else twirl(false);
    });
    press(sheet,()=>{
     cue(sheet,'swaying',1200); env.sound('petal-sway'); petals(195,340,24);
@@ -2481,13 +2537,13 @@ function createPlay(env){
     cue(figure(brother),'hop',700); env.sound('brother-cheer',i);
     const [x]=where(brother.children[0]);
     petals(x,450,14);
-    if(!going){ /* she turns to him for a moment */
+    if(!going&&!dancing){ /* she turns to him for a moment */
      pose(komal,brother.getAttribute('data-side')==='left'?'bride-chadar-left':'bride-chadar-right',1300,walked?'bride-chadar':'bride-chadar-left');
     }
    }));
    return ()=>{
-    going=false; walked=false; showered=false; clear(air); page.classList.remove('lifted','act');
-    place(0); pose(komal,'bride-chadar-left'); update(); /* waiting, her eyes on her brothers */
+    going=false; walked=false; showered=false; dancing=false; twirled=false; clear(air); page.classList.remove('lifted','act','finale');
+    place(0); advance(0); pose(komal,'bride-chadar-left'); update(); /* waiting, her eyes on her brothers */
    };
   },
 
@@ -2969,15 +3025,16 @@ function stopClock(){if(clockTimer) clearInterval(clockTimer); clockTimer=0;}
 
 /* ---------- wedding score and the sounds of things ---------- */
 let audio,master,music,playing=false,wantMusic=true,pausedByHide=false,ambience=0;
-const tune=DATA.song?createRecording(DATA.song,createTune()):createTune(), sfx=createSounds(DATA.sounds);
-/* the music steps back while something speaks */
-const SOFT={'phoolon-ki-chadar':.8};
-const volume=()=>SOFT[current]||1;
+const tune=DATA.song?createRecording(DATA.song,createTune()):createTune();
+/* over a recording the song leads: touches are quieter, few at once, with no scene beds */
+const sfx=createSounds(DATA.sounds, DATA.song?{level:.36,beds:false,voices:3}:{});
+/* the music steps back while something speaks: only slightly for a recorded song */
+const DIP=DATA.song?{to:.85,most:.5}:{to:.5,most:1.5};
 sfx.duck=(seconds,delay)=>{
  if(!music||!playing) return;
  const level=music.gain, t=audio.currentTime+delay;
  level.cancelScheduledValues(audio.currentTime);
- level.setTargetAtTime(.5*volume(),t,.03); level.setTargetAtTime(volume(),t+Math.min(1.5,seconds)*.7,.3);
+ level.setTargetAtTime(DIP.to,t,.03); level.setTargetAtTime(1,t+Math.min(DIP.most,seconds)*.7,.3);
 };
 function paint(){
  const b=$('#music'), on=wantMusic&&playing;
@@ -2993,7 +3050,8 @@ function ensureAudio(){
    const glue=audio.createDynamicsCompressor(); master.connect(glue); glue.connect(audio.destination);
    if(glue.threshold){glue.threshold.value=-12; glue.knee.value=18; glue.ratio.value=4; glue.attack.value=.004; glue.release.value=.18;}
    master.gain.value=.9;
-   music=audio.createGain(); music.connect(master);
+   /* a finished recording goes straight out, so loud touches cannot squeeze it */
+   music=audio.createGain(); music.connect(DATA.song?audio.destination:master);
    sfx.attach(audio,master);
   }
  }catch(e){return false;}
@@ -3003,7 +3061,7 @@ function startMusic(){
  if(playing||!wantMusic||!ensureAudio()) return;
  const run=()=>{
   if(playing||!wantMusic||!audio||audio.state!=='running') return;
-  music.gain.value=volume();
+  music.gain.value=1;
   tune.start(audio,music);
   playing=true; paint();
   sfx.setEnabled(true); if(current) sfx.enter(current);
@@ -3118,7 +3176,7 @@ function startFx(id){
 }
 if(window.addEventListener) window.addEventListener('resize',()=>{if(frame) size();});
 
-const play=createPlay({reduced:()=>reduced.matches, sound, burst:burstAt});
+const play=createPlay({reduced:()=>reduced.matches, sound, burst:burstAt, beat:()=>tune.beatLeft||0});
 
 /* ---------- petals and wishes on the welcome and farewell pages ---------- */
 $$('[data-shower]').forEach(b=>b.onclick=()=>{
@@ -3143,7 +3201,7 @@ function show(id,quiet){
  const was=current, before=was&&page(was), after=page(id);
  current=id;
  sfx.enter(id); /* the last scene falls silent */
- if(music&&playing){music.gain.cancelScheduledValues(audio.currentTime); music.gain.setTargetAtTime(volume(),audio.currentTime,.4);}
+ if(music&&playing){music.gain.cancelScheduledValues(audio.currentTime); music.gain.setTargetAtTime(1,audio.currentTime,.4);}
  if(before){
   if(reduced.matches) before.classList.remove('on','leaving');
   else {before.classList.add('leaving'); setTimeout(()=>{if(current!==was) before.classList.remove('on','leaving');},700);}
