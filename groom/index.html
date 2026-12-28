@@ -3,6 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Monday, 25 January 2027 · 7:00 PM IST · Shanti Vatika, Badnagar, Dist. Ujjain. Open our invitation for all the celebrations.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Animesh &amp; Komal">
+<meta property="og:title" content="Animesh &amp; Komal · Wedding Reception">
+<meta property="og:description" content="Monday, 25 January 2027 · 7:00 PM IST · Shanti Vatika, Badnagar, Dist. Ujjain. Open our invitation for all the celebrations.">
+<meta property="og:url" content="https://animesh-tarodia-sp.github.io/ak-wedding/groom/">
+<meta property="og:image" content="https://animesh-tarodia-sp.github.io/ak-wedding/groom/preview.jpg?v=e409018f41">
+<meta property="og:image:secure_url" content="https://animesh-tarodia-sp.github.io/ak-wedding/groom/preview.jpg?v=e409018f41">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Animesh and Komal beside the AK monogram. Wedding Reception, Monday 25 January 2027, 7:00 PM IST, Shanti Vatika, Badnagar, Dist. Ujjain.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Animesh &amp; Komal · Wedding Reception">
+<meta name="twitter:description" content="Monday, 25 January 2027 · 7:00 PM IST · Shanti Vatika, Badnagar, Dist. Ujjain. Open our invitation for all the celebrations.">
+<meta name="twitter:image" content="https://animesh-tarodia-sp.github.io/ak-wedding/groom/preview.jpg?v=e409018f41">
+<meta name="twitter:image:alt" content="Animesh and Komal beside the AK monogram. Wedding Reception, Monday 25 January 2027, 7:00 PM IST, Shanti Vatika, Badnagar, Dist. Ujjain.">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0f2a26">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex,nofollow">
@@ -586,6 +605,7 @@ body.closed #progress{display:none}
      <a class="pill" href="https://maps.app.goo.gl/W97w3jG6VVYHU8m57" target="_blank" rel="noopener"><svg class="pin" aria-hidden="true"><use href="#pinshape"/></svg>Map pin</a>
      <button type="button" class="pill" data-save-all>Save all six events</button>
      <button type="button" class="pill" data-share>Share invitation</button>
+     <a class="pill" href="https://wa.me/?text=Animesh%20%26%20Komal%20%C2%B7%20Wedding%20Reception%0AMonday%2C%2025%20January%202027%20%C2%B7%207%3A00%20PM%20IST%0AShanti%20Vatika%2C%20Badnagar%2C%20Dist.%20Ujjain%0AOur%20invitation%3A%20https%3A//animesh-tarodia-sp.github.io/ak-wedding/groom/" target="_blank" rel="noopener">Share on WhatsApp</a>
     </div>
     <p class="fine" role="status" data-status></p>
    </div>
@@ -776,6 +796,7 @@ body.closed #progress{display:none}
      <a class="pill" href="https://maps.app.goo.gl/W97w3jG6VVYHU8m57" target="_blank" rel="noopener"><svg class="pin" aria-hidden="true"><use href="#pinshape"/></svg>Map pin</a>
      <button type="button" class="pill" data-save-all>Save all six events</button>
      <button type="button" class="pill" data-share>Share invitation</button>
+     <a class="pill" href="https://wa.me/?text=Animesh%20%26%20Komal%20%C2%B7%20Wedding%20Reception%0AMonday%2C%2025%20January%202027%20%C2%B7%207%3A00%20PM%20IST%0AShanti%20Vatika%2C%20Badnagar%2C%20Dist.%20Ujjain%0AOur%20invitation%3A%20https%3A//animesh-tarodia-sp.github.io/ak-wedding/groom/" target="_blank" rel="noopener">Share on WhatsApp</a>
     </div>
     <div class="buttons">
      <a class="pill" href="#welcome">Back to the beginning</a>
@@ -991,7 +1012,7 @@ $$('[data-save-all]').forEach(button=>button.onclick=()=>{
 $$('[data-share]').forEach(button=>button.onclick=async()=>{
  const url=location.href.split('#')[0], status=$('[data-status]',button.parentNode.parentNode);
  try{
-  if(navigator.share) await navigator.share({title:document.title,text:'Join us for Animesh & Komal’s wedding!',url});
+  if(navigator.share) await navigator.share({title:document.title,text:"Animesh & Komal · Wedding Reception\nMonday, 25 January 2027 · 7:00 PM IST\nShanti Vatika, Badnagar, Dist. Ujjain\nOur invitation:",url});
   else {await navigator.clipboard.writeText(url); status.textContent='Invitation link copied.';}
  }catch(err){if(err.name!=='AbortError') prompt('Copy the invitation link',url)}
 });
