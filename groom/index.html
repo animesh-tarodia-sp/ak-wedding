@@ -943,7 +943,7 @@ function createSounds(recordings){
  let seed=11;
  const noise=()=>{seed=(seed*16807)%2147483647; return seed/1073741823.5-1;};
  const between=(a,b)=>a+(noise()+1)/2*(b-a);
- const hz=semi=>329.63*Math.pow(2,semi/12);
+ const hz=semi=>293.66*Math.pow(2,semi/12); /* D, the key of the score */
 
  /* ---------- building blocks ---------- */
  function biquad(d,sr,type,freq,q){
@@ -1044,8 +1044,8 @@ function createSounds(recordings){
   diya:[.55,4,(sr,k)=>{const d=make(sr,.8); flameUp(d,sr,0,.9,.35); pluck(d,sr,.02,hz([0,2,4,7,9,12,14,16,19][k%9]+12),.22,9); return d;}],
   'lamp-touch':[.35,2,sr=>{const d=make(sr,.35); flameUp(d,sr,0,.7,.2); return d;}],
   locked:[.45,1,sr=>{const d=make(sr,.3); ring(d,sr,0,[[340,.8,38],[520,.4,55]],.001); burst(d,sr,0,.02,.5,'bandpass',1400,1.5); ring(d,sr,.11,[[300,.5,42]],.001); return d;}],
-  'temple-bell':[.75,2,sr=>{const d=make(sr,3); bellStrike(d,sr,0,392,.8,1.3); burst(d,sr,0,.01,.4,'highpass',3000,.7); return d;}],
-  namaste:[.45,2,(sr,k)=>{const d=make(sr,1.2); [0,.16,.3].forEach((t,i)=>bellStrike(d,sr,t,k%2?1320:1180,.45-i*.1,5)); return d;}],
+  'temple-bell':[.75,2,sr=>{const d=make(sr,3); bellStrike(d,sr,0,440,.8,1.3); burst(d,sr,0,.01,.4,'highpass',3000,.7); return d;}],
+  namaste:[.45,2,(sr,k)=>{const d=make(sr,1.2); [0,.16,.3].forEach((t,i)=>bellStrike(d,sr,t,k%2?1319:1175,.45-i*.1,5)); return d;}],
   aarti:[.55,1,sr=>{const d=make(sr,1.9); for(let i=0;i<9;i++) bellStrike(d,sr,i*.13,i%2?1760:1480,.35,6); flameUp(d,sr,.1,.45,.9); return d;}],
   /* Carnival */
   'throw-groom':[.75,2,sr=>{const d=make(sr,.9); burst(d,sr,0,.42,.9,'bandpass',900,.9,u=>Math.sin(Math.PI*u)*u*1.6); sweep(d,sr,0,.3,u=>260+520*u,.12); rustle(d,sr,.18,.55,.5); return d;}],
@@ -1085,15 +1085,15 @@ function createSounds(recordings){
   bangles:[.55,2,sr=>{const d=make(sr,.9); [0,.12,.2,.36].forEach((t,i)=>jingle(d,sr,t,.03,6,.2-i*.02,3200,5200)); return d;}],
   /* Lagan Fere */
   'mala-lift':[.6,2,sr=>{const d=make(sr,1); burst(d,sr,0,.6,.5,'bandpass',2200,.7,u=>Math.sin(Math.PI*u)); jingle(d,sr,.05,.5,18,.08,3000,6000); return d;}],
-  'mala-on':[.65,2,sr=>{const d=make(sr,1.6); rustle(d,sr,0,.35,.8); bellStrike(d,sr,.12,1046,.35,3.4); bellStrike(d,sr,.34,1318,.3,3.8); return d;}],
+  'mala-on':[.65,2,sr=>{const d=make(sr,1.6); rustle(d,sr,0,.35,.8); bellStrike(d,sr,.12,1175,.35,3.4); bellStrike(d,sr,.34,1480,.3,3.8); return d;}],
   knot:[.6,1,sr=>{const d=make(sr,1.2); burst(d,sr,0,.5,.6,'bandpass',1500,.8,u=>Math.sin(Math.PI*u)*(1+Math.sin(u*30))*.5); [0,7,12].forEach((s,i)=>pluck(d,sr,.3+i*.12,hz(s+12),.3,3)); return d;}],
   'fire-offer':[.85,1,sr=>{const d=make(sr,1.8); flameUp(d,sr,0,1,1.2); crackle(d,sr,.2,1.4,45,.7); return d;}],
   'not-yet':[.5,1,sr=>{const d=make(sr,.45); ring(d,sr,0,[[196,.8,22],[247,.5,30]]); ring(d,sr,.16,[[175,.7,20],[220,.45,28]]); return d;}],
-  phera:[.55,1,sr=>{const d=make(sr,2); bellStrike(d,sr,0,523,.6,2); crackle(d,sr,0,.6,14,.4); return d;}],
-  conch:[.7,1,sr=>{const d=make(sr,2.8); const f=(u,t)=>(u<.14?250+60*(u/.14):310)*(1+.006*Math.sin(TAU*5*t)); sweep(d,sr,0,2.5,f,.6,u=>Math.min(1,u*9)*Math.min(1,(1-u)*4),[1,.75,.6,.35,.25,.16,.1]); burst(d,sr,0,2.5,.14,'bandpass',950,1.5,u=>Math.min(1,u*8)*Math.min(1,(1-u)*4)); return d;}],
+  phera:[.55,1,sr=>{const d=make(sr,2); bellStrike(d,sr,0,587,.6,2); crackle(d,sr,0,.6,14,.4); return d;}],
+  conch:[.7,1,sr=>{const d=make(sr,2.8); const f=(u,t)=>(u<.14?237+57*(u/.14):294)*(1+.006*Math.sin(TAU*5*t)); sweep(d,sr,0,2.5,f,.6,u=>Math.min(1,u*9)*Math.min(1,(1-u)*4),[1,.75,.6,.35,.25,.16,.1]); burst(d,sr,0,2.5,.14,'bandpass',950,1.5,u=>Math.min(1,u*8)*Math.min(1,(1-u)*4)); return d;}],
   /* ambience: quiet, occasional */
   'amb-birds':[.16,1,(sr,k)=>{const d=make(sr,1.6); const base=k%2?3300:2700; [0,.14,.27,.62,.74].forEach((t,i)=>sweep(d,sr,t,.09,u=>base+900*Math.sin(Math.PI*u)+i*60,.4)); return d;}],
-  'amb-temple':[.14,1,sr=>{const d=make(sr,2.8); bellStrike(d,sr,0,784,.5,1.6); return d;}],
+  'amb-temple':[.14,1,sr=>{const d=make(sr,2.8); bellStrike(d,sr,0,880,.5,1.6); return d;}],
   'amb-crowd':[.13,1,(sr,k)=>{const d=make(sr,3.2); for(let i=0;i<22;i++) voice(d,sr,between(0,2.6),between(.25,.6),()=>between(130,300),.6,between(500,1500)); if(k%3===2) sweep(d,sr,1.1,.45,(u,t)=>1500+260*Math.sin(TAU*14*t),.25,u=>Math.sin(Math.PI*u)); return d;}],
   'amb-dhol':[.11,1,sr=>{const d=make(sr,2.2); [0,.3,.45,.6,.9,1.2,1.35].forEach(t=>skin(d,sr,t,.7)); biquad(d,sr,'lowpass',420,.7); return d;}],
   'amb-night':[.1,1,sr=>{const d=make(sr,2.6); [.1,.9,1.7].forEach(t=>{for(let i=0;i<9;i++) ring(d,sr,t+i*.033,[[4300,.3,140]],.003);}); burst(d,sr,0,2.6,.05,'bandpass',1800,.5,u=>Math.sin(Math.PI*u)); return d;}],
@@ -1236,52 +1236,70 @@ function createSounds(recordings){
  return api;
 }
 
-/* An original shaadi instrumental, played by little instruments built on the
-   device: Khamaj colours over a lilting six-beat dadra, a bansuri with grace
-   notes answered by a santoor, hand dholak, manjira, ghungroo, a tanpura and a
-   soft harmonium. Each note is rendered once into a sample, then played in time,
+/* An original romantic wedding instrumental in a Bollywood manner: a bansuri
+   sings over soft piano arpeggios and a warm string section, with a restrained
+   keherwa on tabla. It is one score for every page, so moving between scenes
+   never jolts it. Each note is rendered once on the device and played in time,
    so it costs no download and no recording. */
 function createTune(){
- const TAU=Math.PI*2, SA=329.63, hz=semi=>SA*Math.pow(2,semi/12);
- /* [eighth within two bars, semitones above Sa, length in eighths, grace from] */
- const A1=[[0,0,1],[1,4,1],[2,5,1],[3,7,2,5],[5,9,1],[6,10,2,9],[8,9,1],[9,7,3,9]];
- const A1r=[[0,9,1],[1,7,1],[2,5,1],[3,4,1],[4,5,1],[5,7,1],[6,4,2],[8,2,1],[9,0,3]];
- const A2=[[0,4,1],[1,5,1],[2,7,1],[3,9,1],[4,11,1],[5,12,2,11],[7,14,1],[8,12,1],[9,10,1],[10,9,2,10]];
- const A2r=[[0,12,1],[1,10,1],[2,9,1],[3,7,1],[4,9,1],[5,7,1],[6,5,1],[7,4,1],[8,2,1],[9,0,3]];
- const B1=[[0,12,2,11],[2,14,1],[3,16,2,14],[5,14,1],[6,12,1],[7,11,1],[8,12,1],[9,14,3,16]];
- const B1r=[[0,16,1],[1,14,1],[2,12,1],[3,10,1],[4,9,1],[5,10,1],[6,9,2],[8,7,1],[9,9,3]];
- const B2=[[0,16,1],[1,17,1],[2,16,1],[3,14,2,16],[5,12,1],[6,10,1],[7,9,1],[8,10,1],[9,9,1],[10,7,2,9]];
- const B2r=[[0,7,1],[1,9,1],[2,10,1],[3,12,1],[4,10,1],[5,9,1],[6,7,1],[7,5,1],[8,4,1],[9,0,3]];
- const C1=[[0,0,1],[1,0,1],[2,4,1],[3,7,1],[4,7,1],[5,4,1],[6,5,1],[7,5,1],[8,9,1],[9,7,3]];
- const C1r=[[0,12,1],[2,11,1],[3,9,1],[5,7,1],[6,9,1],[8,5,1],[9,4,3,5]];
- const C2=[[0,2,1],[1,2,1],[2,5,1],[3,9,1],[4,9,1],[5,5,1],[6,7,1],[7,11,1],[8,14,1],[9,12,3,11]];
- const C2r=[[0,12,1],[1,14,1],[2,12,1],[3,9,1],[4,10,1],[5,9,1],[6,7,1],[7,4,1],[8,2,1],[9,0,3]];
- const I=[0,4,7], IV=[5,9,12], V=[7,11,14], VII=[10,14,17];
- /* eight-bar sections: who opens, the four two-bar phrases, one chord a bar */
- const SECTIONS={
-  A:{lead:'flute',phrases:[A1,A1r,A2,A2r],chords:[I,I,IV,I,I,IV,V,I]},
-  A2:{lead:'santoor',phrases:[A1,A1r,A2,A2r],chords:[I,I,IV,I,I,IV,V,I]},
-  B:{lead:'flute',phrases:[B1,B1r,B2,B2r],chords:[IV,IV,I,I,VII,IV,V,I]},
-  C:{lead:'santoor',phrases:[C1,C1r,C2,C2r],chords:[I,IV,I,V,I,IV,V,I]}
+ const TAU=Math.PI*2, EIGHTH=.375; /* 80 beats a minute */
+ const hz=midi=>440*Math.pow(2,(midi-69)/12);
+
+ /* ---------- the score, in D major ---------- */
+ const PITCH={C:0,'C#':1,D:2,E:4,F:5,'F#':6,G:7,A:9,Bb:10,B:11};
+ const midi=name=>{const m=/^([A-G][#b]?)(\d)$/.exec(name); return 12*(+m[2]+1)+PITCH[m[1]];};
+ /* "F#5:3" is a note held for three eighths, "-:1" a rest; a bar holds eight */
+ const line=bar=>{
+  let at=0;
+  const notes=[];
+  for(const token of bar.split(' ')){
+   const [name,length]=token.split(':');
+   if(name!=='-') notes.push([at,midi(name),+length]);
+   at+=+length;
+  }
+  return notes;
  };
- const FORM=['A','A2','B','A','C','B'];
- const DADRA=['dha','dhi','na','dha','tin','na'];
- const MOODS={
-  festive:{eighth:.2,drum:1,claps:0,kick:0,flute:1,santoor:1,bells:0,shake:.8},
-  play:{eighth:.182,drum:1.1,claps:1,kick:0,flute:1,santoor:1.1,bells:0,shake:1},
-  dance:{eighth:.17,drum:1.15,claps:1,kick:1,flute:.9,santoor:1.15,bells:0,shake:1},
-  ritual:{eighth:.245,drum:.4,claps:0,kick:0,flute:.95,santoor:.65,bells:1,shake:0},
-  romance:{eighth:.22,drum:.55,claps:0,kick:0,flute:.95,santoor:.85,bells:0,shake:.3}
+ /* [bass, four notes for the arpeggio; the upper three also feed the strings] */
+ const CHORDS={
+  D:[38,[50,57,64,66]], 'A/C#':[37,[49,57,61,64]], Bm7:[47,[54,57,62,66]], 'F#m7':[42,[54,57,61,64]],
+  G:[43,[55,59,62,66]], 'D/F#':[42,[54,57,62,66]], Em9:[40,[52,55,62,66]], Asus:[45,[57,62,64,67]],
+  A7:[45,[57,61,64,67]], A:[45,[57,61,64,69]], Gm6:[43,[55,58,62,64]], 'D/A':[45,[57,62,66,69]]
  };
- const PAN={flute:-.22,santoor:.28,dholak:0,tanpura:-.35,harmonium:.12,manjira:.45,ghungroo:.5,clap:-.4,kick:0,bell:.2,fx:0};
+ const section=(name,chords,play,melody)=>({name,chords:chords.split(' ').map(bar=>bar.split('|')),melody:melody.map(line),...play});
+ const INTRO=section('opening','G Asus|A7',{lead:'flute',drum:0},['-:8','-:4 A4:1 B4:1 C#5:1 E5:1']);
+ const LOOP=[
+  section('theme','D A/C# Bm7 F#m7 G D/F# Em9 Asus|A7',{lead:'flute',drum:.5},[
+   'F#5:3 E5:1 F#5:1 A5:3','E5:4 -:1 C#5:1 D5:1 E5:1','D5:3 C#5:1 D5:1 F#5:3','C#5:6 A4:1 B4:1',
+   'D5:2 D5:1 E5:1 F#5:2 G5:2','A5:3 F#5:1 D5:4','E5:2 F#5:1 G5:1 B5:2 A5:1 G5:1','F#5:1 E5:5 -:1 A4:1']),
+  section('answer','D A Bm7 F#m7 G D/F# Em9|A7 D',{lead:'flute',drum:.55},[
+   'F#5:3 E5:1 F#5:1 A5:1 B5:2','C#6:3 B5:1 A5:4','D6:3 C#6:1 B5:2 F#5:2','A5:4 E5:2 F#5:2',
+   'B5:3 A5:1 G5:2 F#5:2','A5:2 D6:2 A5:2 F#5:2','E5:2 F#5:1 G5:1 C#5:2 E5:2','D5:6 -:2']),
+  section('lift','G A F#m7 Bm7 Em9 Gm6 D/A|Bm7 Em9|A7',{lead:'strings',drum:.72,shake:1,strum:1,chime:1},[
+   'B5:2 B5:1 C#6:1 D6:4','C#6:2 B5:1 C#6:1 A5:4','A5:2 A5:1 B5:1 C#6:3 A5:1','B5:6 F#5:1 A5:1',
+   'G5:2 G5:1 A5:1 B5:2 D6:2','Bb5:3 A5:1 G5:4','F#5:2 A5:2 D6:4','E5:2 G5:2 C#5:2 E5:2']),
+  section('reprise','D A/C# Bm7 F#m7 G D/F# Em9 Asus|A7',{lead:'flute',drum:.62,shake:.6,chime:1,double:1},[
+   'F#5:3 E5:1 F#5:1 A5:3','E5:4 -:1 C#5:1 D5:1 E5:1','D5:3 C#5:1 D5:1 F#5:3','C#5:6 A4:1 B4:1',
+   'D5:2 D5:1 E5:1 F#5:2 G5:2','A5:3 F#5:1 D5:4','E5:2 F#5:1 G5:1 B5:2 A5:1 G5:1','F#5:1 E5:7']),
+  section('interlude','G D/F# Em9 Asus|A7',{lead:'piano',drum:0,pulse:1,chime:1,pluck:1},[
+   'B5:4 A5:2 G5:2','F#5:4 D5:4','E5:2 G5:2 B5:4','A5:4 -:2 A4:1 C#5:1'])
+ ];
+ const LOOP_BARS=LOOP.reduce((sum,s)=>sum+s.chords.length,0);
+ function barAt(bar){
+  if(bar<INTRO.chords.length) return [INTRO,bar];
+  let left=(bar-INTRO.chords.length)%LOOP_BARS;
+  for(const s of LOOP){if(left<s.chords.length) return [s,left]; left-=s.chords.length;}
+ }
+ const THEKA=[['dha',1],['ge',.45],['na',.6],['ti',.4],['na',.7],['ka',.4],['dhi',.75],['na',.5]];
+ const ARPEGGIO=[0,1,2,3,2,1,3,1];
+ const PAN={flute:.1,strings:0,piano:-.24,guitar:.34,bass:0,tabla:.06,shaker:.46,chime:-.4};
 
  /* ---------- instruments, rendered as samples ---------- */
- /* one period of a reedy tone, read at any pitch: far cheaper than many sines */
- const REED=Float32Array.from({length:2048},(_,i)=>{let v=0; for(let h=1;h<=5;h++) v+=Math.sin(TAU*h*i/2048+h)/(h*h*.6+.4); return v;});
  let seed=7;
  const noise=()=>{seed=(seed*16807)%2147483647; return seed/1073741823.5-1;};
+ /* one period of a bowed tone, read at any pitch: far cheaper than many sines */
+ const BOW=Float32Array.from({length:2048},(_,i)=>[1,.5,.33,.2,.14,.1,.07,.05,.03].reduce((v,a,h)=>v+a*Math.sin(TAU*(h+1)*i/2048+h*h),0));
  function biquad(data,sr,type,freq,q){
-  const w=TAU*freq/sr, c=Math.cos(w), a=Math.sin(w)/(2*q), a0=1+a;
+  const w=TAU*Math.min(freq,sr*.45)/sr, c=Math.cos(w), a=Math.sin(w)/(2*q), a0=1+a;
   let b0,b1,b2;
   if(type==='lowpass'){b0=(1-c)/2; b1=1-c; b2=b0;}
   else if(type==='highpass'){b0=(1+c)/2; b1=-(1+c); b2=b0;}
@@ -1298,203 +1316,213 @@ function createTune(){
   if(max>0) for(let i=0;i<data.length;i++) data[i]*=peak/max;
   return data;
  }
- /* plucked string: excite a delay line and let it ring, tuned with an all-pass */
- function string(sr,freq,seconds,damping,bright){
-  const out=new Float32Array(Math.floor(sr*seconds)), period=sr/freq-.5;
-  const size=Math.floor(period), frac=period-size, k=(1-frac)/(1+frac), line=new Float32Array(size);
-  let soft=0;
-  for(let i=0;i<size;i++){soft+=bright*(noise()-soft); line[i]=soft;}
-  let at=0,ap=0,prev=0;
-  for(let i=0;i<out.length;i++){
-   const a=line[at], b=line[(at+1)%size], avg=damping*(a+b)/2, y=k*avg+prev-k*ap;
-   prev=avg; ap=y; line[at]=y; out[i]=a; at=(at+1)%size;
-  }
-  return out;
+ const blank=(sr,seconds)=>new Float32Array(Math.floor(sr*seconds));
+ function add(out,sr,at,freq,amp,decay){
+  const step=TAU*freq/sr, fall=Math.exp(-decay/sr);
+  let env=amp;
+  for(let i=Math.floor(at*sr),n=0;i<out.length;i++,n++){out[i]+=Math.sin(step*n)*env*Math.min(1,n/(sr*.002)); env*=fall;}
  }
  const synth={
+  /* bansuri: breathy onset, a slide into the note, vibrato once it settles */
   flute(sr,freq,seconds,from){
-   const n=Math.floor(sr*(seconds+.14)), out=new Float32Array(n), breath=new Float32Array(n);
-   for(let i=0;i<n;i++) breath[i]=noise();
-   biquad(breath,sr,'bandpass',Math.min(freq*2,sr/3),3);
-   const start=from||freq*.955;
+   const out=blank(sr,seconds+.22), breath=blank(sr,seconds+.22);
+   for(let i=0;i<breath.length;i++) breath[i]=noise();
+   biquad(breath,sr,'bandpass',Math.min(freq*2,sr/3),2.6);
+   const start=from||freq*.962, slide=from?.14:.08;
    let phase=0;
-   for(let i=0;i<n;i++){
-    const t=i/sr, glide=t<.085?start*Math.pow(freq/start,t/.085):freq;
-    const vib=t>.16?1+.0075*Math.min(1,(t-.16)/.25)*Math.sin(TAU*5.3*t):1;
-    phase+=TAU*glide*vib/sr;
-    const rise=Math.min(1,t/.06), fall=t>seconds-.05?Math.max(0,1-(t-seconds+.05)/.19):1;
-    const swell=.82+.18*Math.sin(Math.PI*Math.min(1,t/seconds));
-    out[i]=(Math.sin(phase)+.2*Math.sin(2*phase+.3)+.07*Math.sin(3*phase)+breath[i]*(.5*Math.exp(-t*18)+.11))*rise*rise*fall*swell;
-   }
-   return normalise(out,.8);
-  },
-  santoor(sr,freq){
-   const a=string(sr,freq,1.15,.9962,.55), b=string(sr,freq*1.004,1.15,.9958,.7);
-   const out=new Float32Array(a.length);
-   for(let i=0;i<out.length;i++){const t=i/sr; out[i]=(a[i]+b[i]*.8+Math.sin(TAU*freq*2*t)*.12*Math.exp(-t*14))*Math.min(1,t/.003)*Math.min(1,(out.length-i)/(sr*.12));}
-   return normalise(out,.8);
-  },
-  tanpura(sr,freq){
-   const out=string(sr,freq,2.4,.9985,.35);
-   for(let i=0;i<out.length;i++){out[i]=Math.tanh(out[i]*1.8)*Math.min(1,i/(sr*.05))*Math.min(1,(out.length-i)/(sr*.4));}
-   return normalise(out,.7);
-  },
-  harmonium(sr,freq,seconds){
-   const out=new Float32Array(Math.floor(sr*(seconds+.25)));
-   const low=freq*.998*2048/sr, high=freq*1.002*2048/sr, attack=sr*.16, release=sr*.25, body=sr*seconds;
    for(let i=0;i<out.length;i++){
-    const env=(i<attack?i/attack:1)*(i>body?Math.max(0,1-(i-body)/release):1);
-    out[i]=(REED[(i*low|0)&2047]+REED[(i*high+700|0)&2047])*env;
+    const t=i/sr, glide=t<slide?start*Math.pow(freq/start,t/slide):freq;
+    const depth=t>.22?Math.min(1,(t-.22)/.45):0, wave=Math.sin(TAU*5.1*t);
+    phase+=TAU*glide*(1+.0085*depth*wave)/sr;
+    const rise=Math.min(1,t/.075), fall=t>seconds-.06?Math.max(0,1-(t-seconds+.06)/.27):1;
+    const swell=(.8+.2*Math.sin(Math.PI*Math.min(1,t/seconds)))*(1+.07*depth*wave);
+    out[i]=(Math.sin(phase)+.22*Math.sin(2*phase+.3)+.06*Math.sin(3*phase)+breath[i]*(.55*Math.exp(-t*16)+.12))*rise*rise*fall*swell;
    }
-   return normalise(biquad(out,sr,'lowpass',1900,.6),.7);
+   return normalise(out,.8);
   },
-  dholak(sr,stroke){
-   const length={ge:.42,na:.16,tin:.26,ka:.06,dha:.42,dhi:.42}[stroke], out=new Float32Array(Math.floor(sr*length));
-   const bass=stroke==='ge'||stroke==='dha'||stroke==='dhi';
+  /* a small string section: three players a hair apart */
+  strings(sr,freq,seconds,attack,release,vibrato,cut){
+   const out=blank(sr,seconds+release), step=freq*2048/sr;
+   let a=0, b=683, c=1365;
+   for(let i=0;i<out.length;i++){
+    const t=i/sr, sway=vibrato&&t>.16?1+vibrato*Math.min(1,(t-.16)/.4)*Math.sin(TAU*5.5*t):1;
+    a+=step*sway; b+=step*1.0038*sway; c+=step*.9963*sway;
+    const rise=Math.min(1,t/attack), fall=t>seconds?Math.max(0,1-(t-seconds)/release):1;
+    out[i]=(BOW[a&2047]+BOW[b&2047]+BOW[c&2047])*rise*(2-rise)*fall*fall;
+   }
+   return normalise(biquad(out,sr,'lowpass',cut,.55),.8);
+  },
+  /* soft felt piano */
+  piano(sr,freq){
+   const out=blank(sr,1.9);
+   [[1,1,1.8],[2,.42,2.8],[3,.2,3.9],[4,.1,5.2],[5,.05,6.5]].forEach(([h,amp,decay])=>{
+    const f=h*freq*Math.sqrt(1+.0004*h*h);
+    if(f<sr*.45) add(out,sr,0,f,amp,decay*(freq>500?1.3:1));
+   });
+   const tail=sr*.2;
+   for(let i=0;i<out.length;i++) out[i]*=Math.min(1,i/(sr*.006))*Math.min(1,(out.length-i)/tail);
+   return normalise(biquad(out,sr,'lowpass',3600,.6),.8);
+  },
+  /* plucked acoustic string: a delay line, tuned with an all-pass */
+  guitar(sr,freq){
+   /* the two-sample average is half a sample short; keep the all-pass away from zero */
+   const out=blank(sr,1.4), period=sr/freq+.5, size=Math.floor(period-.1), frac=period-size, k=(1-frac)/(1+frac), string=new Float32Array(size);
+   let soft=0;
+   for(let i=0;i<size;i++){soft+=.34*(noise()-soft); string[i]=soft;}
+   let at=0, ap=0, prev=0;
+   for(let i=0;i<out.length;i++){
+    const a=string[at], avg=.9965*(a+string[(at+1)%size])/2, y=k*avg+prev-k*ap;
+    prev=avg; ap=y; string[at]=y; at=(at+1)%size;
+    out[i]=a*Math.min(1,i/(sr*.004))*Math.min(1,(out.length-i)/(sr*.2));
+   }
+   return normalise(out,.8);
+  },
+  bass(sr,freq,seconds){
+   const out=blank(sr,seconds+.25);
+   for(let i=0;i<out.length;i++){
+    const t=i/sr, p=TAU*freq*t, fall=t>seconds?Math.max(0,1-(t-seconds)/.25):1;
+    out[i]=(Math.sin(p)+.42*Math.sin(2*p)+.14*Math.sin(3*p))*Math.min(1,t/.03)*Math.exp(-t*.8)*fall;
+   }
+   return normalise(out,.8);
+  },
+  /* tabla: the deep bayan and the dayan tuned to the tonic */
+  tabla(sr,stroke){
+   const out=blank(sr,{dha:.55,dhi:.55,ge:.5,na:.3,ti:.09,ka:.07}[stroke]), deep=stroke==='ge'||stroke==='dha'||stroke==='dhi';
    let phase=0;
    for(let i=0;i<out.length;i++){
     const t=i/sr;
     let v=0;
-    if(bass){phase+=TAU*(76+62*Math.exp(-t*22))/sr; v+=(Math.sin(phase)+.18*Math.sin(2*phase))*Math.exp(-t*9)*(stroke==='dhi'?.75:1);}
-    if(stroke==='na'||stroke==='dha') v+=(Math.sin(TAU*372*t)*Math.exp(-t*30)+.6*Math.sin(TAU*900*t)*Math.exp(-t*48)+.35*Math.sin(TAU*1437*t)*Math.exp(-t*70))*.55+noise()*.35*Math.exp(-t*260);
-    if(stroke==='tin'||stroke==='dhi') v+=(Math.sin(TAU*524*t)*Math.exp(-t*17)+.45*Math.sin(TAU*786*t)*Math.exp(-t*24)+.25*Math.sin(TAU*1053*t)*Math.exp(-t*36))*.5+noise()*.15*Math.exp(-t*300);
-    if(stroke==='ka') v+=noise()*Math.exp(-t*90);
-    out[i]=v*Math.min(1,t/.0015);
+    if(deep){phase+=TAU*(80+34*Math.exp(-t*24)+16*Math.min(1,t*5))/sr; v=(Math.sin(phase)+.16*Math.sin(2*phase))*Math.exp(-t*7.5);}
+    if(stroke==='ti'||stroke==='ka') v+=noise()*Math.exp(-t*(stroke==='ti'?70:110))*.7;
+    out[i]=v*Math.min(1,t/.002);
    }
-   if(stroke==='ka') biquad(out,sr,'highpass',1800,.8);
-   return normalise(out,stroke==='ka'?.35:.85);
+   const tone=hz(74);
+   if(stroke==='na'||stroke==='dha') [[1,.5,20],[2,.3,28],[3,.17,40],[4.1,.08,60]].forEach(([h,a,d])=>add(out,sr,0,tone*h,a,d));
+   if(stroke==='dhi') [[1,.5,9],[2,.2,15],[4,.06,30]].forEach(([h,a,d])=>add(out,sr,0,tone*h,a,d));
+   for(let i=0,end=Math.floor(sr*.03);i<out.length;i++) if(out.length-i<end) out[i]*=(out.length-i)/end;
+   return normalise(out,stroke==='ti'||stroke==='ka'?.4:.85);
   },
-  manjira(sr){
-   const out=new Float32Array(Math.floor(sr*.5));
-   for(let i=0;i<out.length;i++){const t=i/sr; out[i]=(Math.sin(TAU*2380*t)+.7*Math.sin(TAU*3710*t)+.3*Math.sin(TAU*5120*t))*Math.exp(-t*11)*Math.min(1,t/.001);}
-   return normalise(out,.5);
+  shaker(sr){
+   const out=blank(sr,.09);
+   for(let i=0;i<out.length;i++) out[i]=noise()*Math.sin(Math.PI*i/out.length)*Math.exp(-i/(sr*.03));
+   return normalise(biquad(out,sr,'bandpass',6200,1.3),.6);
   },
-  ghungroo(sr){
-   const out=new Float32Array(Math.floor(sr*.11));
-   for(let g=0;g<7;g++){const at=Math.floor(sr*(.004+g*.009+(noise()+1)*.003)); for(let i=0;i<sr*.012&&at+i<out.length;i++) out[at+i]+=noise()*Math.exp(-i/(sr*.003));}
-   return normalise(biquad(out,sr,'bandpass',5200,1.4),.45);
-  },
-  clap(sr){
-   const out=new Float32Array(Math.floor(sr*.12));
-   for(const lag of [0,.012,.025]) for(let i=0;i<sr*.05;i++){const at=Math.floor(sr*lag)+i; if(at<out.length) out[at]+=noise()*Math.exp(-i/(sr*.008));}
-   return normalise(biquad(out,sr,'bandpass',1250,1.2),.6);
-  },
-  kick(sr){
-   const out=new Float32Array(Math.floor(sr*.3)); let phase=0;
-   for(let i=0;i<out.length;i++){const t=i/sr; phase+=TAU*(46+70*Math.exp(-t*26))/sr; out[i]=Math.sin(phase)*Math.exp(-t*12)*Math.min(1,t/.002);}
-   return normalise(out,.85);
-  },
-  bell(sr){
-   const out=new Float32Array(Math.floor(sr*2.2)), f=hz(19);
-   for(let i=0;i<out.length;i++){const t=i/sr; out[i]=(Math.sin(TAU*f*t)*Math.exp(-t*1.8)+.45*Math.sin(TAU*f*2.76*t)*Math.exp(-t*3.6)+.2*Math.sin(TAU*f*5.4*t)*Math.exp(-t*7))*Math.min(1,t/.003);}
+  /* a light sweep of wind chimes to open a new part */
+  chime(sr){
+   const out=blank(sr,1.8);
+   [86,88,90,93,95,98].forEach((note,i)=>add(out,sr,i*.075,hz(note),.3,3.2));
    return normalise(out,.6);
-  },
-
+  }
  };
 
- let ctx=null, mix=null, wet=null, timer=0, step=0, next=0, eighth=.2, mood='festive', wanted='festive';
+ let ctx=null, mix=null, wet=null, timer=0, step=0, next=0, rate=24000;
  const samples=new Map(), buffers=new Map();
  function buffer(key,make){
   let made=buffers.get(key);
   if(!made){
-   let data=samples.get(key);
-   if(!data){data=make(ctx.sampleRate); samples.set(key,data);}
-   made=ctx.createBuffer(1,data.length,ctx.sampleRate);
+   const stored=key+'@'+rate;
+   let data=samples.get(stored);
+   if(!data){data=make(rate); samples.set(stored,data);}
+   made=ctx.createBuffer(1,data.length,rate);
    made.getChannelData(0).set(data);
    buffers.set(key,made);
   }
   return made;
  }
  const api={
-  MOODS, synth, onNote:null,
-  get mood(){return mood;},
-  get playing(){return !!timer;}
+  synth, eighth:EIGHTH, loopBars:LOOP_BARS, onNote:null,
+  get playing(){return !!timer;},
+  get bar(){return Math.floor(step/8);},
+  get section(){return barAt(Math.floor(step/8))[0].name;}
  };
- function hit(instrument,key,make,t,level,semi,dry){
-  if(!ctx||level<=0) return;
+ function hit(instrument,key,make,t,level,note,dry,pan){
+  if(!ctx) return;
   const source=ctx.createBufferSource(), gain=ctx.createGain();
   source.buffer=buffer(key,make);
   gain.gain.value=level;
   source.connect(gain);
   let tail=gain;
-  if(ctx.createStereoPanner){const pan=ctx.createStereoPanner(); pan.pan.value=PAN[instrument]; gain.connect(pan); tail=pan;}
+  if(ctx.createStereoPanner){const stereo=ctx.createStereoPanner(); stereo.pan.value=pan===undefined?PAN[instrument]:pan; gain.connect(stereo); tail=stereo;}
   tail.connect(mix);
   if(wet&&!dry) tail.connect(wet);
   source.start(t);
-  if(api.onNote) api.onNote(instrument,semi,t,level,source.buffer);
+  if(api.onNote) api.onNote(instrument,note,t,level,source.buffer);
  }
- function lead(instrument,semi,t,beats,level,from){
-  const seconds=Math.max(.1,Math.round(beats*eighth*20)/20); /* few lengths, so samples are reused */
-  if(instrument==='flute') hit('flute','f'+semi+':'+seconds.toFixed(2)+':'+(from===undefined?'':from),sr=>synth.flute(sr,hz(semi),seconds,from===undefined?0:hz(from)),t,.38*level,semi);
-  else hit('santoor','s'+semi,sr=>synth.santoor(sr,hz(semi)),t,.42*level,semi);
+ const piano=(note,t,level)=>hit('piano','p'+note,sr=>synth.piano(sr,hz(note)),t,level,note);
+ const guitar=(note,t,level)=>hit('guitar','g'+note,sr=>synth.guitar(sr,hz(note)),t,level,note);
+ const strings=(note,t,seconds,level,attack,release,vibrato,cut,pan)=>
+  hit('strings',`s${note}:${seconds}:${attack}`,sr=>synth.strings(sr,hz(note),seconds,attack,release,vibrato,cut),t,level,note,false,pan);
+ function melody(s,bar,at,t){
+  const notes=s.melody[bar];
+  notes.forEach(([start,note,length],i)=>{
+   if(start!==at) return;
+   const seconds=Math.round(length*EIGHTH*1000)/1000;
+   if(s.lead==='flute'){
+    /* slide from the note before when this one is held and close by */
+    const before=i&&notes[i-1][0]+notes[i-1][2]===start?notes[i-1][1]:0;
+    const from=length>=3&&before&&before!==note&&Math.abs(before-note)<=5?before:0;
+    hit('flute',`f${note}:${seconds}:${from}`,sr=>synth.flute(sr,hz(note),seconds,from?hz(from):0),t,.3,note);
+    if(s.double) strings(note-12,t,seconds,.075,.12,.3,.004,2600);
+   }else if(s.lead==='strings'){
+    strings(note,t,seconds,.34,.09,.28,.006,3800,.14);
+    strings(note-12,t,seconds,.14,.12,.3,.004,2400,-.14);
+   }else piano(note,t,.4);
+  });
  }
- const drum=(stroke,t,level)=>hit('dholak','d'+stroke,sr=>synth.dholak(sr,stroke),t,.36*level,0,true);
- const simple=(name,t,level,dry)=>hit(name,name,sr=>synth[name](sr),t,level,0,dry);
-
- function play(n,t,m){
-  const beat=n%6, bar=Math.floor(n/6), section=SECTIONS[FORM[Math.floor(bar/8)%FORM.length]], inSection=bar%8;
-  const phrase=Math.floor(inSection/2), at=(inSection%2)*6+beat, round=Math.floor(bar/(8*FORM.length));
-  /* the two instruments answer each other, and trade places on the next round */
-  const opens=round%2?(section.lead==='flute'?'santoor':'flute'):section.lead;
-  const voice=phrase%2?(opens==='flute'?'santoor':'flute'):opens;
-  for(const [s,semi,length,from] of section.phrases[phrase]){
-   if(s!==at) continue;
-   lead(voice,semi,t,length,m[voice],from);
-   if(voice==='santoor'&&length>1) lead('santoor',semi,t+eighth*.5,1,m.santoor*.45);
+ function play(n,t){
+  const [s,bar]=barAt(Math.floor(n/8)), at=n%8, chords=s.chords[bar], half=chords.length>1;
+  const [root,tones]=CHORDS[chords[half&&at>=4?1:0]];
+  if(at===0||(half&&at===4)){
+   const seconds=(half?4:8)*EIGHTH;
+   tones.slice(1).forEach((note,i)=>strings(note,t,seconds,.062,half?.3:.55,.7,0,1900,(i-1)*.42));
+   hit('bass',`b${root}:${seconds}`,sr=>synth.bass(sr,hz(root),seconds),t,.17,root,true);
+  }else if(at===4){
+   hit('bass',`b${root}:${4*EIGHTH}`,sr=>synth.bass(sr,hz(root),4*EIGHTH),t,.09,root,true);
   }
-  const chord=section.chords[inSection];
-  if(beat===0){
-   const bed=Math.round(eighth*30)/5;
-   for(const semi of chord) hit('harmonium','h'+semi+':'+bed,sr=>synth.harmonium(sr,hz(semi-12),bed*.95),t,.028,semi);
-   hit('tanpura','t'+(chord[0]-24),sr=>synth.tanpura(sr,hz(chord[0]-24)),t,.14,chord[0]-24);
+  const arp=tones[ARPEGGIO[at]], accent=at===0?1:at===4?.85:.66;
+  if(s.pluck) guitar(arp+12,t,.19*accent); else piano(arp,t,.15*accent);
+  if(s.strum&&(at===2||at===6)){guitar(tones[2]+12,t,.07); guitar(tones[3]+12,t+.022,.07);}
+  melody(s,bar,at,t);
+  if(s.drum){
+   const [stroke,weight]=THEKA[at];
+   hit('tabla','t'+stroke,sr=>synth.tabla(sr,stroke),t,.3*s.drum*weight,0,true);
+   if(s.drum>.6&&bar===s.chords.length-1&&at>=6) hit('tabla','tti',sr=>synth.tabla(sr,'ti'),t+EIGHTH/2,.1*s.drum,0,true);
+  }else if(s.pulse&&at===0){
+   hit('tabla','tge',sr=>synth.tabla(sr,'ge'),t,.11,0,true);
   }
-  if(beat===2) hit('tanpura','t-5',sr=>synth.tanpura(sr,hz(-5-12)),t,.06,-17);
-  if(beat===3) hit('tanpura','t'+(chord[2]-24),sr=>synth.tanpura(sr,hz(chord[2]-24)),t,.1,chord[2]-24);
-  if(m.drum){
-   drum(DADRA[beat],t,m.drum*(beat===0?1:beat===3?.85:.65));
-   if(beat===2||beat===5) drum('ka',t+eighth*.5,m.drum*.6);
-   if(inSection===7&&beat>=3) drum(beat===5?'dha':'na',t+eighth*.5,m.drum*.55);
-  }
-  if(beat===0||beat===3) simple('manjira',t,beat===0?.07:.045);
-  if(m.shake&&beat%3===1) simple('ghungroo',t+eighth*.5,.11*m.shake);
-  if(m.claps&&beat===3) simple('clap',t,.14,true);
-  if(m.kick&&beat%3===0) simple('kick',t,.28,true);
-  if(m.bells&&beat===0&&inSection%4===0) simple('bell',t,.08);
+  if(s.shake) hit('shaker','shaker',sr=>synth.shaker(sr),t+EIGHTH/2,.06*s.shake,0);
+  if(s.chime&&bar===0&&at===0) hit('chime','chime',sr=>synth.chime(sr),t,.07,0);
  }
  function schedule(){
   if(!ctx) return;
   if(next<ctx.currentTime-.25) next=ctx.currentTime+.06; /* woke from a stall: do not burst */
-  while(next<ctx.currentTime+.35){
-   const beat=step%6;
-   if(beat===0) mood=wanted;
-   const m=MOODS[mood];
-   eighth+=Math.sign(m.eighth-eighth)*Math.min(.003,Math.abs(m.eighth-eighth));
-   /* a gentle lilt, the middle of each half sits a touch late */
-   play(step,next+(beat%3===1?eighth*.06:0),m);
-   next+=eighth; step++;
-  }
+  while(next<ctx.currentTime+.45){play(step,next); next+=EIGHTH; step++;}
  }
  function room(context){
   if(!context.createConvolver) return null;
-  const length=Math.floor(context.sampleRate*1.3), impulse=context.createBuffer(2,length,context.sampleRate);
-  for(let c=0;c<2;c++){const d=impulse.getChannelData(c); for(let i=0;i<length;i++) d[i]=noise()*Math.pow(1-i/length,3.2);}
+  const length=Math.floor(context.sampleRate*2.2), impulse=context.createBuffer(2,length,context.sampleRate);
+  for(let c=0;c<2;c++){const d=impulse.getChannelData(c); for(let i=0;i<length;i++) d[i]=noise()*Math.pow(1-i/length,3);}
   const reverb=context.createConvolver(), amount=context.createGain();
-  reverb.buffer=impulse; amount.gain.value=.16;
+  reverb.buffer=impulse; amount.gain.value=.19;
   amount.connect(reverb); reverb.connect(mix);
   return amount;
  }
 
- api.setMood=name=>{if(MOODS[name]) wanted=name;};
  api.start=(context,destination)=>{
   if(timer) return;
   ctx=context;
+  rate=Math.min(24000,context.sampleRate);
   buffers.clear();
-  mix=context.createGain(); mix.gain.value=1;
+  mix=context.createGain();
+  /* ease in, so sound never jumps out after a mute or a hidden tab */
+  mix.gain.setValueAtTime(0,context.currentTime);
+  mix.gain.linearRampToValueAtTime(1,context.currentTime+(step?.9:1.2));
   const warm=context.createBiquadFilter();
-  warm.type='lowpass'; warm.frequency.value=7200; warm.Q.value=.5;
+  warm.type='lowpass'; warm.frequency.value=8200; warm.Q.value=.5;
   mix.connect(warm); warm.connect(destination);
   wet=room(context);
-  step=0; mood=wanted; eighth=MOODS[mood].eighth; next=ctx.currentTime+.1;
+  step-=step%8; /* pick up at the start of the bar it was in */
+  next=context.currentTime+.1;
   schedule(); timer=setInterval(schedule,90);
  };
  api.stop=()=>{
@@ -2241,7 +2269,7 @@ function tick(){
 function startClock(){tick(); if(clockTimer||document.hidden) return; clockTimer=setInterval(tick,1000);}
 function stopClock(){if(clockTimer) clearInterval(clockTimer); clockTimer=0;}
 
-/* ---------- shaadi music and the sounds of things ---------- */
+/* ---------- wedding score and the sounds of things ---------- */
 let audio,master,music,playing=false,wantMusic=true,pausedByHide=false,ambience=0;
 const tune=createTune(), sfx=createSounds(DATA.sounds);
 /* the music steps back while something speaks */
@@ -2251,7 +2279,6 @@ sfx.duck=(seconds,delay)=>{
  level.cancelScheduledValues(audio.currentTime);
  level.setTargetAtTime(.5,t,.03); level.setTargetAtTime(1,t+Math.min(1.5,seconds)*.7,.3);
 };
-const MOOD={'mata-pujan':'ritual',carnival:'play','dj-night':'dance',procession:'play',reception:'romance','lagan-fere':'ritual'};
 function paint(){
  const b=$('#music'), on=wantMusic&&playing;
  const label=on?'Turn sound off':'Turn sound on';
@@ -2276,7 +2303,7 @@ function startMusic(){
  if(playing||!wantMusic||!ensureAudio()) return;
  const run=()=>{
   if(playing||!wantMusic||!audio||audio.state!=='running') return;
-  tune.setMood(MOOD[current]||'festive'); tune.start(audio,music);
+  tune.start(audio,music);
   playing=true; paint();
   sfx.setEnabled(true); if(current) sfx.enter(current);
   if(!ambience) ambience=setInterval(()=>sfx.tick(),1000);
@@ -2430,7 +2457,7 @@ function show(id,quiet){
  });
  document.title=(id==='welcome'?'':nameOf(id)+' · ')+'Animesh & Komal · 25 January 2027';
  if(id==='welcome') startClock(); else stopClock();
- startFx(id); tune.setMood(MOOD[id]||'festive');
+ startFx(id);
  paint();
  if(!quiet) $('#h-'+id).focus({preventScroll:true});
 }
@@ -2447,7 +2474,7 @@ function closeDoors(){
  gate.hidden=false; gate.inert=false;
  void gate.offsetWidth; /* lets the doors swing shut instead of snapping */
  gate.classList.remove('open');
- tune.setMood('festive'); startMusic(); sfx.enter('gate');
+ startMusic(); sfx.enter('gate');
  document.title='Animesh & Komal · 25 January 2027';
  $('#seal').focus({preventScroll:true});
 }
