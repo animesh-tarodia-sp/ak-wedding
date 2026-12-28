@@ -333,10 +333,6 @@ h1:focus,h2:focus{outline:none}
 .figure.lean{animation:lean .9s ease-in-out}
 .figure.bow{animation:bow 1.1s ease-in-out}
 .figure.twirl{animation:twirl .8s ease-in-out}
-.figure.turning{animation:turning .7s ease-in-out}
-.figure.prance{animation:canter 1.05s ease-out}
-.figure.paw{animation:pawing 1.26s ease-in-out}
-.figure.toss{animation:tossing 1.32s ease-in-out}
 .bubble{opacity:0;transform:scale(.5);transition:opacity .2s,transform .25s cubic-bezier(.3,1.7,.5,1)}
 .bubble.shown{opacity:1;transform:none}
 .burn{opacity:0;transition:opacity .35s}
@@ -393,10 +389,6 @@ h1:focus,h2:focus{outline:none}
 @keyframes lean{45%{transform:translateY(-5px) rotate(5deg)}}
 @keyframes bow{45%{transform:scale(1.02,.93)}}
 @keyframes twirl{50%{transform:scale(-1,1) translateY(-10px)}}
-@keyframes turning{42%{transform:scaleX(.34) translateY(-12px)}56%{transform:scaleX(.34) translateY(-12px)}}
-@keyframes canter{15%{transform:translateY(-30px) rotate(3deg)}31%{transform:none}48%{transform:translateY(-30px) rotate(-3deg)}64%{transform:none}81%{transform:translateY(-20px)}}
-@keyframes pawing{18%{transform:rotate(9deg)}36%{transform:rotate(-3deg) translateY(3px)}60%{transform:rotate(10deg)}80%{transform:rotate(-3deg) translateY(3px)}}
-@keyframes tossing{12%{transform:rotate(-9deg) scale(1.06)}28%{transform:rotate(7deg)}44%{transform:rotate(-8deg) scale(1.05)}60%{transform:rotate(6deg)}76%{transform:rotate(-4deg)}}
 @keyframes ring-bell{15%{transform:rotate(18deg)}35%{transform:rotate(-16deg)}55%{transform:rotate(10deg)}75%{transform:rotate(-6deg)}}
 @keyframes inflate{from{transform:scale(.1);opacity:0}}
 @keyframes rattle{20%{transform:translateX(-4px) rotate(-4deg)}45%{transform:translateX(4px) rotate(4deg)}70%{transform:translateX(-2px)}}
@@ -1064,6 +1056,7 @@ function createSounds(recordings){
   party:[.6,1,sr=>{const d=make(sr,2); for(let i=0;i<14;i++) voice(d,sr,between(0,.5),between(.6,1.3),u=>between(230,420)*(1+.18*u),.5,between(800,1700)); [0,.25,.5,.62,.75].forEach(t=>skin(d,sr,t,.5)); return d;}],
   /* Procession */
   'horse-neigh':[.9,1,sr=>{const d=make(sr,1.9); const f=(u,t)=>(u<.12?620+4200*u:1124-760*Math.pow(u-.12,1.1))*(1+(.02+.09*u)*Math.sin(TAU*(9+3*u)*t)); sweep(d,sr,0,1.35,f,.6,u=>Math.min(1,u*14)*Math.pow(1-u,.55),[1,.7,.55,.3,.2,.12]); burst(d,sr,0,1.35,.28,'bandpass',1900,.7,u=>Math.min(1,u*10)*(1-u)); biquad(d,sr,'highpass',240,.7); burst(d,sr,1.42,.34,.3,'lowpass',900,.7,u=>Math.sin(Math.PI*u)); return d;}],
+  clop:[.75,16,(sr,k)=>{const d=make(sr,.2); hoof(d,sr,0,1,[640,790,560,710][k%4]); return d;}],
   hooves:[.8,1,sr=>{const d=make(sr,1.5); [0,.13,.34,.47,.68,.81,1.02,1.15].forEach((t,i)=>hoof(d,sr,t,i%2?.75:.95,i%2?640:820)); jingle(d,sr,0,1.1,14,.05,2400,4200); return d;}],
   'horse-paw':[.8,1,sr=>{const d=make(sr,1.4); [0,.46].forEach(t=>{burst(d,sr,t,.22,.45,'bandpass',1300,.9,u=>Math.sin(Math.PI*u)); hoof(d,sr,t+.24,1,310);}); burst(d,sr,.92,.32,.4,'lowpass',700,.8,u=>Math.sin(Math.PI*u)*(.6+.4*noise())); return d;}],
   harness:[.7,1,sr=>{const d=make(sr,1.5); [0,.18,.33,.55].forEach((t,i)=>jingle(d,sr,t,.12,i?14:22,.14,2100,5200)); burst(d,sr,.68,.3,.55,'bandpass',600,.9,u=>Math.sin(Math.PI*u)*Math.abs(Math.sin(u*40))); return d;}],
@@ -1100,7 +1093,7 @@ function createSounds(recordings){
   'amb-fire':[.24,1,sr=>{const d=make(sr,3); crackle(d,sr,0,2.8,85,.9); burst(d,sr,0,3,.2,'lowpass',420,.7,u=>.6+.4*Math.sin(u*19)); return d;}]
  };
  /* how many different takes a sound has; the rest always sound the same */
- const VARIANTS={diya:9,namaste:2,tile:5,dhol:2,bud:5,'amb-birds':2,'amb-crowd':3};
+ const VARIANTS={clop:4,diya:9,namaste:2,tile:5,dhol:2,bud:5,'amb-birds':2,'amb-crowd':3};
  /* page turns and doors keep sounding while the next scene appears */
  const PASSING=new Set(['gates','welcome-bell','door-close','next','click']);
  /* what each scene will need, made ready ahead of the first touch */
@@ -1109,7 +1102,7 @@ function createSounds(recordings){
   'mata-pujan':['lamp-stand','diya','temple-bell','namaste','aarti','locked','lamp-touch'],
   carnival:['throw-groom','throw-bride','catch','balloon','cart','balloon-back'],
   'dj-night':['dance-groom','dance-bride','tile','speaker','scratch','mirrorball','party'],
-  procession:['dhol','horse-neigh','hooves','horse-paw','harness','lantern','firework','arrival'],
+  procession:['dhol','horse-neigh','clop','hooves','horse-paw','harness','lantern','firework','arrival'],
   'welcome-procession':['gate-open','gate-latch','aarti','basket','cheer'],
   reception:['bud','fountain','lights','rose','bangles','bud-touch','cheer'],
   'lagan-fere':['mala-lift','mala-on','knot','fire-offer','conch','phera','temple-bell','basket','not-yet'],
@@ -1533,6 +1526,7 @@ function createTune(){
  };
  return api;
 }
+
 
 /* Every scene answers to its own illustrated things. Nothing advances by itself.
    Each scene is a short list of steps: the next thing to touch glows, a "tap"
@@ -2070,79 +2064,80 @@ function createPlay(env){
  };
 
  /* groom's side: wake the dhol, then lead the mare to Shanti Vatika.
-    The first touch turns her towards the gates, where she stays facing; each
-    later touch has its own movement, taken in turn. */
+    The first touch turns her towards the gates and the second brings her up to
+    them, prancing; after that each touch has its own movement, taken in turn.
+    mare.js draws her afresh every frame, so nothing flips or jumps between. */
  function baraat(page){
-  const mare=q(page,'[data-obj="horse"]'), ride=q(page,'#baraat'), dhols=all(page,'[data-obj="dhol"]');
-  let step=0, drummed=false, touches=0, busy=false, waiting=false, beats=0;
-  const STRIDES=2;
-  /* where she stands after each stride: her head stays in line with the gates */
-  const SPOTS=[[197,600,1],[236,540,.81],[234,480,.62]];
-  const SIDE='groom-horse', AWAY='groom-horse-away';
-  const ACTS=[
-   {name:'prance',pose:'groom-horse-prance',frames:[1,0,1,0,1,0],every:170,sound:'hooves',says:'Clip-clop!'},
-   {name:'paw',pose:'groom-horse-paw',frames:[1,1,0,1,1,0],every:210,sound:'horse-paw',says:'Stomp, stomp!'},
-   {name:'toss',pose:'groom-horse-toss',frames:[1,1,1,1,1,0],every:220,sound:'harness',says:'Jingle!'}
-  ];
-  const balloonOf=q(page,'#bubble-mare');
-  /* a word above the rider, so every touch is plainly different */
-  function speak(text){
-   const [x,y,size]=SPOTS[step];
-   balloonOf.parentNode.setAttribute('transform',`translate(${x} ${Math.round(y-285*size-6)})`);
-   say(page,'bubble-mare',text);
+  const mare=q(page,'[data-obj="horse"]'), art=q(page,'#mare-art'), face=q(page,'#mare-face'), floor=q(page,'#mare-ground');
+  const touch=q(mare,'.hit'), ring=q(mare,'.ring'), balloonOf=q(page,'#bubble-mare'), dhols=all(page,'[data-obj="dhol"]');
+  const rig=createMare(), STRIDES=2, ACTS=['prance','paw','toss'];
+  const SOUND={turn:'horse-neigh',paw:'horse-paw',toss:'harness'}, SAYS={turn:'Neigh!',prance:'Clip-clop!',paw:'Stomp, stomp!',toss:'Jingle!'};
+  const KEYS=['d','fill','stroke','stroke-width','opacity'], paths=[];
+  let step=0, drummed=false, touches=0, busy=false, waiting=false, beats=0, stance=rig.rest(), view;
+
+  /* one path per shape, touched only where a frame differs from the last */
+  function draw(state){
+   view=rig.draw(state);
+   view.shapes.forEach((shape,i)=>{
+    let path=paths[i];
+    if(!path){path={el:document.createElementNS(NS,'path'),was:[]}; art.appendChild(path.el); paths.push(path);}
+    KEYS.forEach((key,k)=>{if(path.was[k]!==shape[k]){path.was[k]=shape[k]; path.el.setAttribute(key,shape[k]);}});
+   });
+   for(const path of paths.slice(view.shapes.length)) if(path.was[0]!==''){path.was[0]=''; path.el.setAttribute('d','');}
+   face.setAttribute('transform',view.face);
+   /* the touch area, ring, pointer and speech travel with her */
+   const [x0,y0,x1,y1]=view.box, [gx,gy,size]=view.ground, [cx,top]=view.crown;
+   [['x',x0],['y',y0],['width',x1-x0],['height',y1-y0]].forEach(([key,value])=>touch.setAttribute(key,value.toFixed(1)));
+   floor.setAttribute('transform',`translate(${gx} ${(gy+4).toFixed(1)})`); ring.setAttribute('rx',(92*size).toFixed(1));
+   mare.setAttribute('data-spot',`${cx} ${top}`);
+   balloonOf.parentNode.setAttribute('transform',`translate(${cx} ${(top-6).toFixed(1)})`);
+   mare.setAttribute('data-heading',String(Math.round(state.th*180/Math.PI)));
+   mare.setAttribute('data-at',`${Math.round(state.x)} ${Math.round(state.z)}`);
   }
-  /* what her movement throws up: petals, dust or sparks of gold */
-  function flourish(name){
-   const [x,y,size]=SPOTS[step];
-   if(name==='prance') burst(page,'petal',x,y-6,22,['#ff9e1f','#ffca28','#e8446a']);
-   if(name==='paw') for(let i=0;i<2;i++) later(i*520+300,()=>burst(page,'spark',x-66*size,y-6,20,['#d9b27c','#c49a6c','#efd9b4']));
-   if(name==='toss') burst(page,'confetti',x-80*size,y-180*size,30,['#ffe08a','#ffc94a','#fff6d0']);
-  }
-  const MOVES=['turning',...ACTS.map(a=>a.name)];
   const update=guide(page,[
    {done:()=>drummed, hint:()=>'Tap a dhol to start the music', targets:()=>dhols},
-   {done:()=>step>=STRIDES, hint:()=>`Tap the mare to lead the baraat (${step}/${STRIDES})`, targets:()=>[mare]}
+   {done:()=>step>=STRIDES, hint:()=>busy?'On her way…':`Tap the mare to lead the baraat (${step}/${STRIDES})`, targets:()=>busy?[]:[mare]}
   ],()=>'The baraat has arrived at Shanti Vatika! Tap the mare to see her dance.');
-  const move=n=>{
-   const [x,y,size]=SPOTS[n];
-   ride.setAttribute('transform',`translate(${x} ${y}) scale(${size.toFixed(3)})`);
-   mare.setAttribute('data-spot',`${x} ${Math.round(y-270*size)}`); /* the pointer rides along */
-  };
-  const stride=()=>{
-   if(step>=STRIDES) return;
-   step++; move(step); update();
-   burst(page,'petal',SPOTS[step][0],520,18,['#ff9e1f','#ffca28','#e8446a']);
+  function arrive(){
+   step++;
+   burst(page,'petal',view.ground[0],view.ground[1]-30,18,['#ff9e1f','#ffca28','#e8446a']);
    if(step===STRIDES){
-    cue(page,'act',60000); env.sound('arrival',0,.9);
+    cue(page,'act',60000); env.sound('arrival');
     for(let i=0;i<4;i++) later(env.reduced()?0:i*350,()=>burst(page,'firework',rand(70,320),rand(230,330),1,['#ffe08a','#ff8fab','#8fe8ff','#c9b6ff']));
    }
-  };
-  function rest(){
-   figure(mare).classList.remove(...MOVES);
-   busy=false;
+  }
+  /* dust at her pawing hoof, gold at her tossed head, petals as she sets off */
+  function flourish(kind){
+   if(kind==='paw') for(const after of [280,720]) later(after,()=>burst(page,'spark',view.paw[0],view.paw[1]-4,16,['#d9b27c','#c49a6c','#efd9b4']));
+   if(kind==='toss') burst(page,'confetti',view.muzzle[0],view.muzzle[1]-24,30,['#ffe08a','#ffc94a','#fff6d0']);
+   if(kind==='prance') burst(page,'petal',view.ground[0],view.ground[1]-6,22,['#ff9e1f','#ffca28','#e8446a']);
+  }
+  function finish(move){
+   stance=move.at(move.T); draw(stance); busy=false;
+   if(move.travels) arrive();
+   update();
    if(waiting){waiting=false; act();}
   }
   function act(){
-   const reduced=env.reduced(), body=figure(mare), first=!touches;
-   const turn=first?null:ACTS[(touches-1)%ACTS.length];
+   const kind=touches?ACTS[(touches-1)%ACTS.length]:'turn';
+   /* once she has arrived, the prance is danced on the spot */
+   const move=rig.plan(kind==='prance'&&step>=STRIDES?'canter':kind,stance);
    touches++; busy=true;
-   body.classList.remove(...MOVES);
-   mare.setAttribute('data-action',first?'turn':turn.name);
-   if(first){ /* a neigh, then round she comes to face the gates */
-    env.sound('horse-neigh'); env.sound('hooves',0,1); speak('Neigh!');
-    if(reduced){pose(mare,AWAY); stride(); busy=false; return;}
-    cue(body,'turning',700);
-    later(300,()=>pose(mare,AWAY));
-    later(600,stride);
-    later(1150,rest);
-    return;
+   mare.setAttribute('data-action',kind);
+   if(SOUND[kind]) env.sound(SOUND[kind]);
+   say(page,'bubble-mare',SAYS[kind]); flourish(kind);
+   if(env.reduced()){ /* no movement: go to where it ends, or show its one telling moment */
+    if(move.hoofbeats.length) env.sound('hooves');
+    if(move.travels){finish(move); return;}
+    stance=move.at(move.T); draw(move.at(move.still)); busy=false; update(); return;
    }
-   env.sound(turn.sound);
-   stride(); speak(turn.says); flourish(turn.name);
-   if(reduced){pose(mare,turn.pose); busy=false; return;}
-   cue(body,turn.name,turn.frames.length*turn.every);
-   turn.frames.forEach((up,i)=>later(i*turn.every,()=>pose(mare,up?turn.pose:AWAY)));
-   later(turn.frames.length*turn.every+80,rest);
+   update(); /* the pointer steps aside while she moves */
+   let heard=0;
+   animate(move.T*1000,p=>{
+    const t=p*move.T;
+    draw(move.at(t));
+    while(heard<move.hoofbeats.length&&t>=move.hoofbeats[heard]) env.sound('clop',heard++);
+   },()=>finish(move));
   }
   press(mare,()=>{if(busy){waiting=true; return;} act();});
   dhols.forEach(dhol=>press(dhol,()=>{
@@ -2158,7 +2153,7 @@ function createPlay(env){
   }));
   return ()=>{
    step=0; drummed=false; touches=0; busy=false; waiting=false; beats=0;
-   move(0); pose(mare,SIDE); figure(mare).classList.remove(...MOVES); mare.removeAttribute('data-action'); balloonOf.classList.remove('shown');
+   stance=rig.rest(); draw(stance); mare.removeAttribute('data-action'); balloonOf.classList.remove('shown');
    page.classList.remove('act'); all(page,'[data-obj="lantern"]').forEach(l=>l.classList.remove('flying')); update();
   };
  }
